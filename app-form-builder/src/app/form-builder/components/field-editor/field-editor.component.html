@@ -51,18 +51,6 @@
             (change)="builderState.updateField(field.id, 'required', $any($event.target).checked)"
           />
         </label>
-
-        <label class="config-field">
-          <span>Largura no grid</span>
-          <select
-            class="fb-select"
-            [value]="field.width ?? 'full'"
-            (change)="builderState.updateField(field.id, 'width', $any($event.target).value)"
-          >
-            <option value="full">100%</option>
-            <option value="half">50%</option>
-          </select>
-        </label>
       </div>
 
       @if (builderState.supportsOptions(field.type)) {

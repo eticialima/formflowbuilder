@@ -1,11 +1,11 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
-import { moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
 import { FieldFactoryService } from './field-factory.service';
 import { FieldRegistryService } from './field-registry.service';
 import {
   FormField,
   FormFieldType,
+  FormRow,
   FormSchema,
   FormSection,
   PhoneFieldConfig
@@ -17,7 +17,9 @@ export class FormBuilderStateService {
   readonly sections = signal<FormSection[]>([this.createSection('Secao 1')]);
   readonly selectedFieldId = signal<string | null>(null);
   readonly generatedSchema = signal('');
-  readonly fields = computed(() => this.sections().flatMap((section) => section.fields));
+  readonly fields = computed(() =>
+    this.sections().flatMap((section) => section.rows.flatMap((row) => row.fields))
+  );
   readonly selectedField = computed(() =>
     this.fields().find((field) => field.id === this.selectedFieldId())
   );
@@ -38,12 +40,7 @@ export class FormBuilderStateService {
   }
 
   addSection(): void {
-    const nextSections = [
-      ...this.sections(),
-      this.createSection(`Secao ${this.sections().length + 1}`)
-    ];
-
-    this.sections.set(nextSections);
+    this.sections.set([...this.sections(), this.createSection(`Secao ${this.sections().length + 1}`)]);
   }
 
   updateSection(sectionId: string, patch: Partial<Pick<FormSection, 'title' | 'description'>>): void {
@@ -54,7 +51,13 @@ export class FormBuilderStateService {
     );
   }
 
-  addField(type: FormFieldType, sectionId?: string, index?: number): void {
+  addField(
+    type: FormFieldType,
+    sectionId?: string,
+    rowId?: string | null,
+    rowIndex?: number | null,
+    fieldIndex?: number
+  ): void {
     const targetSectionId = sectionId ?? this.sections()[0]?.id;
 
     if (!targetSectionId) {
@@ -62,46 +65,39 @@ export class FormBuilderStateService {
     }
 
     const nextField = this.fieldFactory.createField(type, this.fields().length + 1);
-    const nextSections = this.sections().map((section) => {
-      if (section.id !== targetSectionId) {
-        return section;
-      }
+    const nextSections = this.insertField(this.sections(), targetSectionId, rowId ?? null, rowIndex ?? null, nextField, fieldIndex);
 
-      const nextFields = [...section.fields];
-      const targetIndex = index ?? nextFields.length;
-      nextFields.splice(targetIndex, 0, nextField);
-
-      return {
-        ...section,
-        fields: nextFields
-      };
-    });
-
-    this.sections.set(nextSections);
+    this.sections.set(this.normalizeSections(nextSections));
     this.selectedFieldId.set(nextField.id);
     this.rebuildPreviewForm();
   }
 
-  moveField(previousSectionId: string, currentSectionId: string, previousIndex: number, currentIndex: number): void {
-    const nextSections = this.sections().map((section) => ({
-      ...section,
-      fields: [...section.fields]
-    }));
+  moveField(
+    sourceSectionId: string,
+    sourceRowId: string,
+    sourceFieldIndex: number,
+    targetSectionId: string,
+    targetRowId: string | null,
+    targetRowIndex: number | null,
+    targetFieldIndex: number
+  ): void {
+    const nextSections = this.cloneSections(this.sections());
+    const extracted = this.extractField(nextSections, sourceSectionId, sourceRowId, sourceFieldIndex);
 
-    const previousSection = nextSections.find((section) => section.id === previousSectionId);
-    const currentSection = nextSections.find((section) => section.id === currentSectionId);
-
-    if (!previousSection || !currentSection) {
+    if (!extracted) {
       return;
     }
 
-    if (previousSectionId === currentSectionId) {
-      moveItemInArray(currentSection.fields, previousIndex, currentIndex);
-    } else {
-      transferArrayItem(previousSection.fields, currentSection.fields, previousIndex, currentIndex);
-    }
+    const updatedSections = this.insertField(
+      nextSections,
+      targetSectionId,
+      targetRowId,
+      targetRowIndex,
+      extracted.field,
+      targetFieldIndex
+    );
 
-    this.sections.set(nextSections);
+    this.sections.set(this.normalizeSections(updatedSections));
     this.rebuildPreviewForm();
   }
 
@@ -110,47 +106,45 @@ export class FormBuilderStateService {
   }
 
   duplicateField(fieldId: string): void {
-    let duplicatedFieldId: string | null = null;
+    const location = this.findFieldLocation(fieldId);
 
-    const nextSections = this.sections().map((section) => {
-      const fieldIndex = section.fields.findIndex((field) => field.id === fieldId);
-
-      if (fieldIndex === -1) {
-        return section;
-      }
-
-      const original = section.fields[fieldIndex];
-      const duplicate: FormField = {
-        ...original,
-        id: crypto.randomUUID(),
-        key: `${original.key}_copy`,
-        label: `${original.label} copia`
-      };
-
-      duplicatedFieldId = duplicate.id;
-      const nextFields = [...section.fields];
-      nextFields.splice(fieldIndex + 1, 0, duplicate);
-
-      return {
-        ...section,
-        fields: nextFields
-      };
-    });
-
-    this.sections.set(nextSections);
-
-    if (duplicatedFieldId) {
-      this.selectedFieldId.set(duplicatedFieldId);
+    if (!location) {
+      return;
     }
 
+    const duplicate: FormField = {
+      ...location.field,
+      id: crypto.randomUUID(),
+      key: `${location.field.key}_copy`,
+      label: `${location.field.label} copia`
+    };
+
+    const nextSections = this.insertField(
+      this.sections(),
+      location.section.id,
+      location.row.id,
+      null,
+      duplicate,
+      location.fieldIndex + 1
+    );
+
+    this.sections.set(this.normalizeSections(nextSections));
+    this.selectedFieldId.set(duplicate.id);
     this.rebuildPreviewForm();
   }
 
   removeField(fieldId: string): void {
-    const nextSections = this.sections().map((section) => ({
-      ...section,
-      fields: section.fields.filter((field) => field.id !== fieldId)
-    }));
+    const nextSections = this.normalizeSections(
+      this.sections().map((section) => ({
+        ...section,
+        rows: section.rows
+          .map((row) => ({
+            ...row,
+            fields: row.fields.filter((field) => field.id !== fieldId)
+          }))
+          .filter((row) => row.fields.length > 0)
+      }))
+    );
 
     this.sections.set(nextSections);
 
@@ -165,30 +159,33 @@ export class FormBuilderStateService {
     const currentFields = this.fields();
     const nextSections = this.sections().map((section) => ({
       ...section,
-      fields: section.fields.map((field) => {
-        if (field.id !== fieldId) {
-          return field;
-        }
+      rows: section.rows.map((row) => ({
+        ...row,
+        fields: row.fields.map((field) => {
+          if (field.id !== fieldId) {
+            return field;
+          }
 
-        const updatedField = {
-          ...field,
-          [key]: value
-        };
+          const updatedField = {
+            ...field,
+            [key]: value
+          };
 
-        if (key === 'label' && !String(updatedField.key).trim()) {
-          updatedField.key = this.fieldFactory.toSafeKey(String(value), currentFields.length + 1);
-        }
+          if (key === 'label' && !String(updatedField.key).trim()) {
+            updatedField.key = this.fieldFactory.toSafeKey(String(value), currentFields.length + 1);
+          }
 
-        if (key === 'type') {
-          updatedField.options = this.registry.supportsOptions(updatedField.type)
-            ? updatedField.options?.length
-              ? updatedField.options
-              : this.fieldFactory.parseOptions('Opcao 1|opcao_1\nOpcao 2|opcao_2')
-            : undefined;
-        }
+          if (key === 'type') {
+            updatedField.options = this.registry.supportsOptions(updatedField.type)
+              ? updatedField.options?.length
+                ? updatedField.options
+                : this.fieldFactory.parseOptions('Opcao 1|opcao_1\nOpcao 2|opcao_2')
+              : undefined;
+          }
 
-        return updatedField;
-      })
+          return updatedField;
+        })
+      }))
     }));
 
     this.sections.set(nextSections);
@@ -197,12 +194,17 @@ export class FormBuilderStateService {
 
   updateFieldOptions(fieldId: string, rawValue: string): void {
     const options = this.fieldFactory.parseOptions(rawValue);
+
     this.sections.set(
       this.sections().map((section) => ({
         ...section,
-        fields: section.fields.map((field) => (field.id === fieldId ? { ...field, options } : field))
+        rows: section.rows.map((row) => ({
+          ...row,
+          fields: row.fields.map((field) => (field.id === fieldId ? { ...field, options } : field))
+        }))
       }))
     );
+
     this.rebuildPreviewForm();
   }
 
@@ -210,19 +212,22 @@ export class FormBuilderStateService {
     this.sections.set(
       this.sections().map((section) => ({
         ...section,
-        fields: section.fields.map((field) =>
-          field.id === fieldId
-            ? {
-                ...field,
-                phoneConfig: {
-                  allowCountrySelect: true,
-                  defaultCountry: 'BR',
-                  ...field.phoneConfig,
-                  ...patch
+        rows: section.rows.map((row) => ({
+          ...row,
+          fields: row.fields.map((field) =>
+            field.id === fieldId
+              ? {
+                  ...field,
+                  phoneConfig: {
+                    allowCountrySelect: true,
+                    defaultCountry: 'BR',
+                    ...field.phoneConfig,
+                    ...patch
+                  }
                 }
-              }
-            : field
-        )
+              : field
+          )
+        }))
       }))
     );
   }
@@ -239,23 +244,23 @@ export class FormBuilderStateService {
     return this.registry.supportsOptions(type);
   }
 
+  getRowTemplateColumns(fieldCount: number): string {
+    const columns = Math.max(1, Math.min(fieldCount || 1, 4));
+    return `repeat(${columns}, minmax(0, 1fr))`;
+  }
+
   generateSchema(): void {
     this.rebuildPreviewForm();
     const allFields = this.fields();
 
     const schema: FormSchema = {
       title: this.formTitle().trim() || 'Meu Formulario',
-      fields: allFields.map((field) => ({
-        ...field,
-        key: field.key,
-        options: this.registry.supportsOptions(field.type) ? field.options ?? [] : undefined
-      })),
+      fields: allFields.map((field) => this.toSchemaField(field)),
       sections: this.sections().map((section) => ({
         ...section,
-        fields: section.fields.map((field) => ({
-          ...field,
-          key: field.key,
-          options: this.registry.supportsOptions(field.type) ? field.options ?? [] : undefined
+        rows: section.rows.map((row) => ({
+          ...row,
+          fields: row.fields.map((field) => this.toSchemaField(field))
         }))
       }))
     };
@@ -287,6 +292,116 @@ export class FormBuilderStateService {
 
     this.fieldControlNames = nextFieldControlNames;
     this.previewForm = this.formBuilder.group(controls);
+  }
+
+  private insertField(
+    sourceSections: FormSection[],
+    targetSectionId: string,
+    targetRowId: string | null,
+    targetRowIndex: number | null,
+    field: FormField,
+    targetFieldIndex = 0
+  ): FormSection[] {
+    return this.cloneSections(sourceSections).map((section) => {
+      if (section.id !== targetSectionId) {
+        return section;
+      }
+
+      if (targetRowId) {
+        return {
+          ...section,
+          rows: section.rows.map((row) => {
+            if (row.id !== targetRowId) {
+              return row;
+            }
+
+            const fields = [...row.fields];
+            const nextIndex = Math.max(0, Math.min(targetFieldIndex, fields.length));
+            fields.splice(nextIndex, 0, field);
+
+            return {
+              ...row,
+              fields
+            };
+          })
+        };
+      }
+
+      const rows = [...section.rows];
+      const insertionIndex = targetRowIndex ?? rows.length;
+      rows.splice(insertionIndex, 0, this.createRow([field]));
+
+      return {
+        ...section,
+        rows
+      };
+    });
+  }
+
+  private extractField(
+    sections: FormSection[],
+    sectionId: string,
+    rowId: string,
+    fieldIndex: number
+  ): { field: FormField } | null {
+    const section = sections.find((item) => item.id === sectionId);
+    const row = section?.rows.find((item) => item.id === rowId);
+
+    if (!row) {
+      return null;
+    }
+
+    const [field] = row.fields.splice(fieldIndex, 1);
+
+    if (!field) {
+      return null;
+    }
+
+    return { field };
+  }
+
+  private normalizeSections(sections: FormSection[]): FormSection[] {
+    return sections.map((section, sectionIndex) => {
+      const rows = section.rows.filter((row) => row.fields.length > 0);
+
+      return {
+        ...section,
+        title: section.title || `Secao ${sectionIndex + 1}`,
+        rows
+      };
+    });
+  }
+
+  private findFieldLocation(fieldId: string): {
+    section: FormSection;
+    row: FormRow;
+    field: FormField;
+    fieldIndex: number;
+  } | null {
+    for (const section of this.sections()) {
+      for (const row of section.rows) {
+        const fieldIndex = row.fields.findIndex((field) => field.id === fieldId);
+
+        if (fieldIndex !== -1) {
+          return {
+            section,
+            row,
+            field: row.fields[fieldIndex],
+            fieldIndex
+          };
+        }
+      }
+    }
+
+    return null;
+  }
+
+  private toSchemaField(field: FormField): FormField {
+    return {
+      ...field,
+      key: field.key,
+      options: this.registry.supportsOptions(field.type) ? field.options ?? [] : undefined
+    };
   }
 
   private getDefaultControlValue(field: FormField): string | boolean | string[] {
@@ -331,11 +446,28 @@ export class FormBuilderStateService {
     return {
       id: crypto.randomUUID(),
       title,
-      fields: []
+      rows: []
     };
   }
 
+  private createRow(fields: FormField[] = []): FormRow {
+    return {
+      id: crypto.randomUUID(),
+      fields
+    };
+  }
+
+  private cloneSections(sections: FormSection[]): FormSection[] {
+    return sections.map((section) => ({
+      ...section,
+      rows: section.rows.map((row) => ({
+        ...row,
+        fields: [...row.fields]
+      }))
+    }));
+  }
+
   private getAllFields(sections: FormSection[]): FormField[] {
-    return sections.flatMap((section) => section.fields);
+    return sections.flatMap((section) => section.rows.flatMap((row) => row.fields));
   }
 }

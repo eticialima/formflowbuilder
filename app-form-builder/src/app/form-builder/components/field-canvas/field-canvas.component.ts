@@ -3,7 +3,7 @@ import { Component } from '@angular/core';
 import { CdkDrag, CdkDropList, CdkDragDrop } from '@angular/cdk/drag-drop';
 import { FormBuilderStateService } from '../../services/form-builder-state.service';
 import { FieldPaletteItem } from '../../models/field-registry.model';
-import { FormField, FormSection } from '../../models/form-field.model';
+import { FormField, FormRow, FormSection } from '../../models/form-field.model';
 
 @Component({
   selector: 'app-field-canvas',
@@ -13,10 +13,15 @@ import { FormField, FormSection } from '../../models/form-field.model';
   styleUrl: './field-canvas.component.scss'
 })
 export class FieldCanvasComponent {
+  readonly placeholderDropData: FormField[] = [];
+
   constructor(public readonly builderState: FormBuilderStateService) {}
 
   get sectionDropListIds(): string[] {
-    return this.builderState.sections().map((section) => this.getDropListId(section.id));
+    return this.builderState.sections().flatMap((section) => [
+      ...section.rows.map((row) => this.getRowDropListId(row.id)),
+      ...this.getPlaceholderIds(section)
+    ]);
   }
 
   get connectedDropListIds(): string[] {
@@ -27,32 +32,87 @@ export class FieldCanvasComponent {
     this.builderState.addSection();
   }
 
-  getDropListId(sectionId: string): string {
-    return `section-drop-${sectionId}`;
+  getRowDropListId(rowId: string): string {
+    return `row-drop-${rowId}`;
   }
 
-  drop(
+  getPlaceholderDropListId(sectionId: string, rowIndex: number): string {
+    return `row-placeholder-${sectionId}-${rowIndex}`;
+  }
+
+  getPlaceholderIds(section: FormSection): string[] {
+    return Array.from({ length: section.rows.length + 1 }, (_, index) =>
+      this.getPlaceholderDropListId(section.id, index)
+    );
+  }
+
+  dropOnRow(
     event: CdkDragDrop<FormField[], FormField[] | FieldPaletteItem[]>,
-    currentSectionId: string
+    section: FormSection,
+    row: FormRow
   ): void {
     if (event.previousContainer === event.container) {
-      this.builderState.moveField(currentSectionId, currentSectionId, event.previousIndex, event.currentIndex);
+      this.builderState.moveField(section.id, row.id, event.previousIndex, section.id, row.id, null, event.currentIndex);
       return;
     }
 
-    const previousSectionId = this.getSectionIdFromDropList(event.previousContainer.id);
+    const previousRowId = this.getRowIdFromDropList(event.previousContainer.id);
+    const previousSectionId = this.findSectionIdByRowId(previousRowId);
 
-    if (previousSectionId) {
-      this.builderState.moveField(previousSectionId, currentSectionId, event.previousIndex, event.currentIndex);
+    if (previousRowId && previousSectionId) {
+      this.builderState.moveField(
+        previousSectionId,
+        previousRowId,
+        event.previousIndex,
+        section.id,
+        row.id,
+        null,
+        event.currentIndex
+      );
       return;
     }
 
     const paletteItem = (event.previousContainer.data as FieldPaletteItem[])[event.previousIndex];
-    this.builderState.addField(paletteItem.type, currentSectionId, event.currentIndex);
+    this.builderState.addField(paletteItem.type, section.id, row.id, null, event.currentIndex);
   }
 
-  private getSectionIdFromDropList(dropListId: string): string | null {
-    const prefix = 'section-drop-';
+  dropOnPlaceholder(
+    event: CdkDragDrop<FormField[], FormField[] | FieldPaletteItem[]>,
+    section: FormSection,
+    rowIndex: number
+  ): void {
+    const previousRowId = this.getRowIdFromDropList(event.previousContainer.id);
+    const previousSectionId = this.findSectionIdByRowId(previousRowId);
+
+    if (previousRowId && previousSectionId) {
+      this.builderState.moveField(
+        previousSectionId,
+        previousRowId,
+        event.previousIndex,
+        section.id,
+        null,
+        rowIndex,
+        0
+      );
+      return;
+    }
+
+    const paletteItem = (event.previousContainer.data as FieldPaletteItem[])[event.previousIndex];
+    this.builderState.addField(paletteItem.type, section.id, null, rowIndex, 0);
+  }
+
+  private getRowIdFromDropList(dropListId: string): string | null {
+    const prefix = 'row-drop-';
     return dropListId.startsWith(prefix) ? dropListId.replace(prefix, '') : null;
+  }
+
+  private findSectionIdByRowId(rowId: string | null): string | null {
+    if (!rowId) {
+      return null;
+    }
+
+    return this.builderState.sections().find((section) =>
+      section.rows.some((row) => row.id === rowId)
+    )?.id ?? null;
   }
 }

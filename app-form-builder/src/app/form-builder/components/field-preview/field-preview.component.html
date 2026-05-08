@@ -12,26 +12,29 @@
           <h3>{{ section.title }}</h3>
         </div>
 
-        <div class="fb-section-grid">
-          @for (field of section.fields; track field.id) {
+        <div class="preview-rows">
+          @for (row of section.rows; track row.id) {
             <div
-              class="preview-field"
-              [class.fb-span-full]="field.width !== 'half'"
-              [class.fb-span-half]="field.width === 'half'"
+              class="preview-row"
+              [style.grid-template-columns]="builderState.getRowTemplateColumns(row.fields.length)"
             >
-              @if (field.type !== 'checkbox') {
-                <label [for]="builderState.getControlName(field.id)">
-                  {{ field.label }}
-                  @if (field.required) {
-                    <span class="required-indicator">*</span>
+              @for (field of row.fields; track field.id) {
+                <div class="preview-field">
+                  @if (field.type !== 'checkbox') {
+                    <label [for]="builderState.getControlName(field.id)">
+                      {{ field.label }}
+                      @if (field.required) {
+                        <span class="required-indicator">*</span>
+                      }
+                    </label>
                   }
-                </label>
-              }
 
-              <app-dynamic-field-renderer
-                [field]="field"
-                [controlName]="builderState.getControlName(field.id)"
-              />
+                  <app-dynamic-field-renderer
+                    [field]="field"
+                    [controlName]="builderState.getControlName(field.id)"
+                  />
+                </div>
+              }
             </div>
           }
         </div>

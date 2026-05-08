@@ -36,6 +36,16 @@
   gap: 14px;
 }
 
+.preview-rows {
+  display: grid;
+  gap: 16px;
+}
+
+.preview-row {
+  display: grid;
+  gap: 16px;
+}
+
 .preview-section__header h3 {
   margin: 0;
   font-size: 1rem;
