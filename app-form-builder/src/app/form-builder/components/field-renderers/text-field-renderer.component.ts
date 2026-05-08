@@ -8,7 +8,13 @@ import { FormField } from '../../models/form-field.model';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   template: `
-    <input [id]="controlName" type="text" [formControlName]="controlName" [placeholder]="field.placeholder" />
+    <input
+      class="fb-control"
+      [id]="controlName"
+      type="text"
+      [formControlName]="controlName"
+      [placeholder]="field.placeholder"
+    />
   `
 })
 export class TextFieldRendererComponent {

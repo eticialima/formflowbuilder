@@ -8,7 +8,7 @@ import { FormField } from '../../models/form-field.model';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   template: `
-    <select [id]="controlName" [formControlName]="controlName">
+    <select class="fb-select" [id]="controlName" [formControlName]="controlName">
       <option value="">{{ field.placeholder || 'Selecione' }}</option>
       @for (option of field.options ?? []; track option.value) {
         <option [value]="option.value">{{ option.label }}</option>

@@ -20,6 +20,7 @@ export interface FieldDefinition {
   inputType: string;
   supportsOptions: boolean;
   previewComponent: Type<unknown>;
+  editorComponent: Type<unknown>;
 }
 
 export interface PreviewFieldComponent {

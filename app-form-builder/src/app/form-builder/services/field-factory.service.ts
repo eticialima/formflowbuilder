@@ -17,6 +17,7 @@ export class FieldFactoryService {
       label,
       placeholder: definition.defaultPlaceholder,
       required: false,
+      width: 'full',
       options: definition.supportsOptions ? this.getDefaultOptions() : undefined,
       phoneConfig:
         type === 'phone'

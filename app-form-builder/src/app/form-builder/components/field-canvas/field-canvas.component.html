@@ -5,14 +5,18 @@
       <h1>Form Builder Angular</h1>
     </div>
 
-    <button type="button" class="primary-button" (click)="builderState.generateSchema()">
-      Gerar Schema
-    </button>
+    <div class="builder-actions">
+      <button type="button" class="ghost-button" (click)="addSection()">Adicionar secao</button>
+      <button type="button" class="primary-button" (click)="builderState.generateSchema()">
+        Gerar Schema
+      </button>
+    </div>
   </div>
 
   <label class="title-field">
     <span>Titulo do formulario</span>
     <input
+      class="fb-control"
       type="text"
       [value]="builderState.formTitle()"
       (input)="builderState.setTitle($any($event.target).value)"
@@ -20,42 +24,75 @@
     />
   </label>
 
-  <div
-    id="builder-drop-list"
-    class="builder-stage"
-    cdkDropList
-    [cdkDropListData]="builderState.fields()"
-    [cdkDropListConnectedTo]="['palette-drop-list']"
-    (cdkDropListDropped)="drop($event)"
-  >
-    @if (builderState.fields().length === 0) {
-      <div class="empty-state">
-        Arraste um campo aqui ou clique na sidebar para comecar.
-      </div>
+  <div class="builder-stage">
+    @if (builderState.sections().length === 0) {
+      <div class="empty-state">Crie uma secao para comecar a montar o formulario.</div>
     }
 
-    @for (field of builderState.fields(); track field.id) {
-      <article
-        class="field-card"
-        [class.field-card--active]="builderState.selectedFieldId() === field.id"
-        cdkDrag
-        (click)="builderState.selectField(field.id)"
-      >
-        <div class="field-card__header">
-          <div>
-            <strong>{{ field.label || 'Novo campo' }}</strong>
-            <span>{{ field.type }}</span>
-          </div>
-
-          <button
-            type="button"
-            class="ghost-button"
-            (click)="$event.stopPropagation(); builderState.removeField(field.id)"
-          >
-            Remover
-          </button>
+    @for (section of builderState.sections(); track section.id) {
+      <section class="canvas-section">
+        <div class="canvas-section__header">
+          <input
+            class="section-title-input"
+            type="text"
+            [value]="section.title"
+            (input)="builderState.updateSection(section.id, { title: $any($event.target).value })"
+            placeholder="Titulo da secao"
+          />
+          <span>{{ section.fields.length }} campo(s)</span>
         </div>
-      </article>
+
+        <div
+          [id]="getDropListId(section.id)"
+          class="canvas-section__grid fb-section-grid"
+          cdkDropList
+          [cdkDropListData]="section.fields"
+          [cdkDropListConnectedTo]="connectedDropListIds"
+          (cdkDropListDropped)="drop($event, section.id)"
+        >
+          @if (section.fields.length === 0) {
+            <div class="section-empty fb-span-full">
+              Arraste campos para esta secao.
+            </div>
+          }
+
+          @for (field of section.fields; track field.id) {
+            <article
+              class="field-card"
+              [class.field-card--active]="builderState.selectedFieldId() === field.id"
+              [class.fb-span-full]="field.width !== 'half'"
+              [class.fb-span-half]="field.width === 'half'"
+              cdkDrag
+              (click)="builderState.selectField(field.id)"
+            >
+              <div class="field-card__header">
+                <div>
+                  <strong>{{ field.label || 'Novo campo' }}</strong>
+                  <span>{{ field.type }} | {{ field.width === 'half' ? '50%' : '100%' }}</span>
+                </div>
+
+                <div class="card-actions">
+                  <button
+                    type="button"
+                    class="ghost-button"
+                    (click)="$event.stopPropagation(); builderState.duplicateField(field.id)"
+                  >
+                    Duplicar
+                  </button>
+
+                  <button
+                    type="button"
+                    class="ghost-button"
+                    (click)="$event.stopPropagation(); builderState.removeField(field.id)"
+                  >
+                    Remover
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
     }
   </div>
 </section>

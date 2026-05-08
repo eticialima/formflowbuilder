@@ -26,11 +26,20 @@ export interface FormField {
   label: string;
   placeholder: string;
   required: boolean;
+  width?: 'full' | 'half';
   options?: FormFieldOption[];
   phoneConfig?: PhoneFieldConfig;
+}
+
+export interface FormSection {
+  id: string;
+  title: string;
+  description?: string;
+  fields: FormField[];
 }
 
 export interface FormSchema {
   title: string;
   fields: FormField[];
+  sections?: FormSection[];
 }

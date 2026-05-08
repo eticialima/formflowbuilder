@@ -8,6 +8,8 @@ import { RadioFieldRendererComponent } from '../components/field-renderers/radio
 import { SelectFieldRendererComponent } from '../components/field-renderers/select-field-renderer.component';
 import { TextFieldRendererComponent } from '../components/field-renderers/text-field-renderer.component';
 import { TextareaFieldRendererComponent } from '../components/field-renderers/textarea-field-renderer.component';
+import { DefaultFieldSettingsEditorComponent } from '../components/field-editors/default-field-settings-editor.component';
+import { PhoneFieldSettingsEditorComponent } from '../components/field-editors/phone-field-settings-editor.component';
 import { FieldDefinition, FieldPaletteItem, PhoneCountryOption } from '../models/field-registry.model';
 import { FormFieldType } from '../models/form-field.model';
 
@@ -21,7 +23,8 @@ export class FieldRegistryService {
       defaultPlaceholder: 'Digite um valor',
       inputType: 'text',
       supportsOptions: false,
-      previewComponent: TextFieldRendererComponent
+      previewComponent: TextFieldRendererComponent,
+      editorComponent: DefaultFieldSettingsEditorComponent
     },
     textarea: {
       type: 'textarea',
@@ -30,7 +33,8 @@ export class FieldRegistryService {
       defaultPlaceholder: 'Digite o texto',
       inputType: 'text',
       supportsOptions: false,
-      previewComponent: TextareaFieldRendererComponent
+      previewComponent: TextareaFieldRendererComponent,
+      editorComponent: DefaultFieldSettingsEditorComponent
     },
     number: {
       type: 'number',
@@ -39,7 +43,8 @@ export class FieldRegistryService {
       defaultPlaceholder: 'Digite um numero',
       inputType: 'number',
       supportsOptions: false,
-      previewComponent: NumberFieldRendererComponent
+      previewComponent: NumberFieldRendererComponent,
+      editorComponent: DefaultFieldSettingsEditorComponent
     },
     checkbox: {
       type: 'checkbox',
@@ -48,7 +53,8 @@ export class FieldRegistryService {
       defaultPlaceholder: '',
       inputType: 'checkbox',
       supportsOptions: false,
-      previewComponent: CheckboxFieldRendererComponent
+      previewComponent: CheckboxFieldRendererComponent,
+      editorComponent: DefaultFieldSettingsEditorComponent
     },
     select: {
       type: 'select',
@@ -57,7 +63,8 @@ export class FieldRegistryService {
       defaultPlaceholder: 'Selecione uma opcao',
       inputType: 'select',
       supportsOptions: true,
-      previewComponent: SelectFieldRendererComponent
+      previewComponent: SelectFieldRendererComponent,
+      editorComponent: DefaultFieldSettingsEditorComponent
     },
     radio: {
       type: 'radio',
@@ -66,7 +73,8 @@ export class FieldRegistryService {
       defaultPlaceholder: '',
       inputType: 'radio',
       supportsOptions: true,
-      previewComponent: RadioFieldRendererComponent
+      previewComponent: RadioFieldRendererComponent,
+      editorComponent: DefaultFieldSettingsEditorComponent
     },
     phone: {
       type: 'phone',
@@ -75,7 +83,8 @@ export class FieldRegistryService {
       defaultPlaceholder: '(11) 99999-9999',
       inputType: 'tel',
       supportsOptions: false,
-      previewComponent: PhoneFieldRendererComponent
+      previewComponent: PhoneFieldRendererComponent,
+      editorComponent: PhoneFieldSettingsEditorComponent
     },
     combobox: {
       type: 'combobox',
@@ -84,7 +93,8 @@ export class FieldRegistryService {
       defaultPlaceholder: 'Digite ou selecione',
       inputType: 'text',
       supportsOptions: true,
-      previewComponent: ComboboxFieldRendererComponent
+      previewComponent: ComboboxFieldRendererComponent,
+      editorComponent: DefaultFieldSettingsEditorComponent
     },
     multiselect: {
       type: 'multiselect',
@@ -93,7 +103,8 @@ export class FieldRegistryService {
       defaultPlaceholder: 'Selecione opcoes',
       inputType: 'select',
       supportsOptions: true,
-      previewComponent: MultiselectFieldRendererComponent
+      previewComponent: MultiselectFieldRendererComponent,
+      editorComponent: DefaultFieldSettingsEditorComponent
     }
   };
 

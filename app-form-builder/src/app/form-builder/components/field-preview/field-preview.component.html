@@ -6,22 +6,36 @@
   </div>
 
   <form class="preview-form" [formGroup]="builderState.previewForm">
-    @for (field of builderState.fields(); track field.id) {
-      <div class="preview-field">
-        @if (field.type !== 'checkbox') {
-          <label [for]="builderState.getControlName(field.id)">
-            {{ field.label }}
-            @if (field.required) {
-              <span class="required-indicator">*</span>
-            }
-          </label>
-        }
+    @for (section of builderState.sections(); track section.id) {
+      <section class="preview-section">
+        <div class="preview-section__header">
+          <h3>{{ section.title }}</h3>
+        </div>
 
-        <app-dynamic-field-renderer
-          [field]="field"
-          [controlName]="builderState.getControlName(field.id)"
-        />
-      </div>
+        <div class="fb-section-grid">
+          @for (field of section.fields; track field.id) {
+            <div
+              class="preview-field"
+              [class.fb-span-full]="field.width !== 'half'"
+              [class.fb-span-half]="field.width === 'half'"
+            >
+              @if (field.type !== 'checkbox') {
+                <label [for]="builderState.getControlName(field.id)">
+                  {{ field.label }}
+                  @if (field.required) {
+                    <span class="required-indicator">*</span>
+                  }
+                </label>
+              }
+
+              <app-dynamic-field-renderer
+                [field]="field"
+                [controlName]="builderState.getControlName(field.id)"
+              />
+            </div>
+          }
+        </div>
+      </section>
     }
   </form>
 

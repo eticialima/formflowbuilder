@@ -16,6 +16,7 @@
         <label class="config-field">
           <span>Label</span>
           <input
+            class="fb-control"
             type="text"
             [value]="field.label"
             (input)="builderState.updateField(field.id, 'label', $any($event.target).value)"
@@ -25,6 +26,7 @@
         <label class="config-field">
           <span>Key</span>
           <input
+            class="fb-control"
             type="text"
             [value]="field.key"
             (input)="builderState.updateField(field.id, 'key', $any($event.target).value)"
@@ -34,6 +36,7 @@
         <label class="config-field">
           <span>Placeholder</span>
           <input
+            class="fb-control"
             type="text"
             [value]="field.placeholder"
             (input)="builderState.updateField(field.id, 'placeholder', $any($event.target).value)"
@@ -48,12 +51,25 @@
             (change)="builderState.updateField(field.id, 'required', $any($event.target).checked)"
           />
         </label>
+
+        <label class="config-field">
+          <span>Largura no grid</span>
+          <select
+            class="fb-select"
+            [value]="field.width ?? 'full'"
+            (change)="builderState.updateField(field.id, 'width', $any($event.target).value)"
+          >
+            <option value="full">100%</option>
+            <option value="half">50%</option>
+          </select>
+        </label>
       </div>
 
       @if (builderState.supportsOptions(field.type)) {
         <label class="config-field">
           <span>Opcoes (`label|value`, uma por linha)</span>
           <textarea
+            class="fb-textarea"
             rows="5"
             [value]="builderState.getOptionsText(field)"
             (input)="builderState.updateFieldOptions(field.id, $any($event.target).value)"
@@ -61,40 +77,7 @@
         </label>
       }
 
-      @if (field.type === 'phone') {
-        <div class="phone-settings">
-          <h3>Configuracao do telefone</h3>
-
-          <label class="config-field config-field--inline">
-            <span>Permitir seletor de pais</span>
-            <input
-              type="checkbox"
-              [checked]="field.phoneConfig?.allowCountrySelect ?? true"
-              (change)="
-                builderState.updatePhoneConfig(field.id, {
-                  allowCountrySelect: $any($event.target).checked
-                })
-              "
-            />
-          </label>
-
-          <label class="config-field">
-            <span>Pais padrao</span>
-            <select
-              [value]="field.phoneConfig?.defaultCountry ?? 'BR'"
-              (change)="
-                builderState.updatePhoneConfig(field.id, {
-                  defaultCountry: $any($event.target).value
-                })
-              "
-            >
-              @for (country of phoneCountries; track country.code) {
-                <option [value]="country.code">{{ country.label }} ({{ country.dialCode }})</option>
-              }
-            </select>
-          </label>
-        </div>
-      }
+      <app-dynamic-field-editor [field]="field" />
     </div>
   } @else {
     <div class="empty-editor">

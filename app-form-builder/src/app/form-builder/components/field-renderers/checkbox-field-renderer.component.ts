@@ -8,36 +8,16 @@ import { FormField } from '../../models/form-field.model';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   template: `
-    <label class="checkbox-field">
+    <label class="fb-checkbox-field">
       <input type="checkbox" [formControlName]="controlName" />
       <span>
         {{ field.label }}
         @if (field.required) {
-          <span class="required-indicator">*</span>
+          <span class="fb-required-indicator">*</span>
         }
       </span>
     </label>
-  `,
-  styles: [
-    `
-      .checkbox-field {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        color: #32425c;
-      }
-
-      .checkbox-field input {
-        width: 18px;
-        height: 18px;
-        margin: 0;
-      }
-
-      .required-indicator {
-        color: #d64545;
-      }
-    `
-  ]
+  `
 })
 export class CheckboxFieldRendererComponent {
   @Input({ required: true }) field!: FormField;

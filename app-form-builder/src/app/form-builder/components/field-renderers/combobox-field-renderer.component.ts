@@ -10,6 +10,7 @@ import { FormField } from '../../models/form-field.model';
   template: `
     <div class="combobox-wrapper">
       <input
+        class="fb-control"
         [id]="controlName"
         type="text"
         [formControlName]="controlName"

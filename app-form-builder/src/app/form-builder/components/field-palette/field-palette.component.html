@@ -10,7 +10,7 @@
     class="field-palette"
     cdkDropList
     [cdkDropListData]="availableFields"
-    [cdkDropListConnectedTo]="['builder-drop-list']"
+    [cdkDropListConnectedTo]="sectionDropListIds"
     cdkDropListSortingDisabled
   >
     @for (item of availableFields; track item.type) {

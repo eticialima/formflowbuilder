@@ -9,6 +9,7 @@ import { FormField } from '../../models/form-field.model';
   imports: [CommonModule, ReactiveFormsModule],
   template: `
     <textarea
+      class="fb-textarea"
       [id]="controlName"
       [formControlName]="controlName"
       [placeholder]="field.placeholder"

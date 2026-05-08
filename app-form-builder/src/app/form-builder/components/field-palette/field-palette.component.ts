@@ -16,9 +16,13 @@ export class FieldPaletteComponent {
 
   constructor(
     private readonly registry: FieldRegistryService,
-    private readonly builderState: FormBuilderStateService
+    public readonly builderState: FormBuilderStateService
   ) {
     this.availableFields = this.registry.getPaletteItems();
+  }
+
+  get sectionDropListIds(): string[] {
+    return this.builderState.sections().map((section) => `section-drop-${section.id}`);
   }
 
   addField(type: Parameters<FormBuilderStateService['addField']>[0]): void {
