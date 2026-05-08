@@ -1,0 +1,29 @@
+<aside class="sidebar">
+  <div class="panel-header">
+    <span class="eyebrow">Campos</span>
+    <h2>Biblioteca</h2>
+    <p>Clique ou arraste um campo para montar o formulario.</p>
+  </div>
+
+  <div
+    id="palette-drop-list"
+    class="field-palette"
+    cdkDropList
+    [cdkDropListData]="availableFields"
+    [cdkDropListConnectedTo]="['builder-drop-list']"
+    cdkDropListSortingDisabled
+  >
+    @for (item of availableFields; track item.type) {
+      <button
+        type="button"
+        class="palette-item"
+        cdkDrag
+        [cdkDragData]="item"
+        (click)="addField(item.type)"
+      >
+        <span>{{ item.label }}</span>
+        <small>{{ item.type }}</small>
+      </button>
+    }
+  </div>
+</aside>

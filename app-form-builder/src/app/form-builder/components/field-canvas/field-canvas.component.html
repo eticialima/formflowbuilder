@@ -1,0 +1,61 @@
+<section class="builder-panel">
+  <div class="panel-header builder-header">
+    <div>
+      <span class="eyebrow">Builder</span>
+      <h1>Form Builder Angular</h1>
+    </div>
+
+    <button type="button" class="primary-button" (click)="builderState.generateSchema()">
+      Gerar Schema
+    </button>
+  </div>
+
+  <label class="title-field">
+    <span>Titulo do formulario</span>
+    <input
+      type="text"
+      [value]="builderState.formTitle()"
+      (input)="builderState.setTitle($any($event.target).value)"
+      placeholder="Meu Formulario"
+    />
+  </label>
+
+  <div
+    id="builder-drop-list"
+    class="builder-stage"
+    cdkDropList
+    [cdkDropListData]="builderState.fields()"
+    [cdkDropListConnectedTo]="['palette-drop-list']"
+    (cdkDropListDropped)="drop($event)"
+  >
+    @if (builderState.fields().length === 0) {
+      <div class="empty-state">
+        Arraste um campo aqui ou clique na sidebar para comecar.
+      </div>
+    }
+
+    @for (field of builderState.fields(); track field.id) {
+      <article
+        class="field-card"
+        [class.field-card--active]="builderState.selectedFieldId() === field.id"
+        cdkDrag
+        (click)="builderState.selectField(field.id)"
+      >
+        <div class="field-card__header">
+          <div>
+            <strong>{{ field.label || 'Novo campo' }}</strong>
+            <span>{{ field.type }}</span>
+          </div>
+
+          <button
+            type="button"
+            class="ghost-button"
+            (click)="$event.stopPropagation(); builderState.removeField(field.id)"
+          >
+            Remover
+          </button>
+        </div>
+      </article>
+    }
+  </div>
+</section>

@@ -1,0 +1,36 @@
+<section class="preview-panel">
+  <div class="panel-header">
+    <span class="eyebrow">Preview</span>
+    <h2>{{ builderState.formTitle() || 'Meu Formulario' }}</h2>
+    <p>Visualizacao simples usando Reactive Forms.</p>
+  </div>
+
+  <form class="preview-form" [formGroup]="builderState.previewForm">
+    @for (field of builderState.fields(); track field.id) {
+      <div class="preview-field">
+        @if (field.type !== 'checkbox') {
+          <label [for]="builderState.getControlName(field.id)">
+            {{ field.label }}
+            @if (field.required) {
+              <span class="required-indicator">*</span>
+            }
+          </label>
+        }
+
+        <app-dynamic-field-renderer
+          [field]="field"
+          [controlName]="builderState.getControlName(field.id)"
+        />
+      </div>
+    }
+  </form>
+
+  @if (builderState.generatedSchema()) {
+    <div class="schema-panel">
+      <div class="schema-panel__header">
+        <span>Schema gerado</span>
+      </div>
+      <pre>{{ builderState.generatedSchema() }}</pre>
+    </div>
+  }
+</section>

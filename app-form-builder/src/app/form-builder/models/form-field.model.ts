@@ -14,6 +14,11 @@ export interface FormFieldOption {
   value: string;
 }
 
+export interface PhoneFieldConfig {
+  allowCountrySelect: boolean;
+  defaultCountry: string;
+}
+
 export interface FormField {
   id: string;
   type: FormFieldType;
@@ -22,6 +27,7 @@ export interface FormField {
   placeholder: string;
   required: boolean;
   options?: FormFieldOption[];
+  phoneConfig?: PhoneFieldConfig;
 }
 
 export interface FormSchema {
