@@ -1,0 +1,280 @@
+<div class="form-builder-page">
+  <aside class="sidebar">
+    <div class="panel-header">
+      <span class="eyebrow">Campos</span>
+      <h2>Biblioteca</h2>
+      <p>Clique ou arraste um campo para montar o formulário.</p>
+    </div>
+
+    <div
+      id="palette-drop-list"
+      class="field-palette"
+      cdkDropList
+      [cdkDropListData]="availableFields"
+      [cdkDropListConnectedTo]="['builder-drop-list']"
+      cdkDropListSortingDisabled
+    >
+      @for (item of availableFields; track item.type) {
+        <button
+          type="button"
+          class="palette-item"
+          cdkDrag
+          [cdkDragData]="item"
+          (click)="addField(item.type)"
+        >
+          <span>{{ item.label }}</span>
+          <small>{{ item.type }}</small>
+        </button>
+      }
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <section class="builder-panel">
+      <div class="panel-header builder-header">
+        <div>
+          <span class="eyebrow">Builder</span>
+          <h1>Form Builder Angular</h1>
+        </div>
+
+        <button type="button" class="primary-button" (click)="generateSchema()">
+          Gerar Schema
+        </button>
+      </div>
+
+      <label class="title-field">
+        <span>Título do formulário</span>
+        <input
+          type="text"
+          [value]="formTitle"
+          (input)="formTitle = $any($event.target).value"
+          placeholder="Meu Formulário"
+        />
+      </label>
+
+      <div
+        id="builder-drop-list"
+        class="builder-stage"
+        cdkDropList
+        [cdkDropListData]="fields"
+        [cdkDropListConnectedTo]="['palette-drop-list']"
+        (cdkDropListDropped)="drop($event)"
+      >
+        @if (fields.length === 0) {
+          <div class="empty-state">
+            Arraste um campo aqui ou clique na sidebar para começar.
+          </div>
+        }
+
+        @for (field of fields; track field.id) {
+          <article
+            class="field-card"
+            [class.field-card--active]="selectedFieldId === field.id"
+            cdkDrag
+            (click)="selectField(field.id)"
+          >
+            <div class="field-card__header">
+              <div>
+                <strong>{{ field.label || 'Novo campo' }}</strong>
+                <span>{{ field.type }}</span>
+              </div>
+
+              <button
+                type="button"
+                class="ghost-button"
+                (click)="$event.stopPropagation(); removeField(field.id)"
+              >
+                Remover
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <section class="side-panel">
+      <section class="editor-panel">
+        <div class="panel-header">
+          <span class="eyebrow">Editor</span>
+          <h2>Propriedades do campo</h2>
+          <p>Selecione um campo no builder para editar.</p>
+        </div>
+
+        @if (selectedField; as field) {
+          <div class="editor-content">
+            <div class="editor-badge">
+              <strong>{{ field.type }}</strong>
+              <span>ID: {{ field.id }}</span>
+            </div>
+
+            <div class="field-grid">
+              <label class="config-field">
+                <span>Label</span>
+                <input
+                  type="text"
+                  [value]="field.label"
+                  (input)="updateField(field, 'label', $any($event.target).value)"
+                />
+              </label>
+
+              <label class="config-field">
+                <span>Key</span>
+                <input
+                  type="text"
+                  [value]="field.key"
+                  (input)="updateField(field, 'key', $any($event.target).value)"
+                />
+              </label>
+
+              <label class="config-field">
+                <span>Placeholder</span>
+                <input
+                  type="text"
+                  [value]="field.placeholder"
+                  (input)="updateField(field, 'placeholder', $any($event.target).value)"
+                />
+              </label>
+
+              <label class="config-field config-field--inline">
+                <span>Obrigatório</span>
+                <input
+                  type="checkbox"
+                  [checked]="field.required"
+                  (change)="updateField(field, 'required', $any($event.target).checked)"
+                />
+              </label>
+            </div>
+
+            @if (supportsOptions(field.type)) {
+              <label class="config-field">
+                <span>Opções (`label|value`, uma por linha)</span>
+                <textarea
+                  rows="5"
+                  [value]="getOptionsText(field)"
+                  (input)="updateOptions(field, $any($event.target).value)"
+                ></textarea>
+              </label>
+            }
+          </div>
+        } @else {
+          <div class="empty-editor">
+            Clique em um campo da área central para editar suas propriedades.
+          </div>
+        }
+      </section>
+
+      <section class="preview-panel">
+        <div class="panel-header">
+          <span class="eyebrow">Preview</span>
+          <h2>{{ formTitle || 'Meu Formulário' }}</h2>
+          <p>Visualização simples usando Reactive Forms.</p>
+        </div>
+
+        <form class="preview-form" [formGroup]="previewForm">
+          @for (field of fields; track field.id) {
+            <div class="preview-field">
+              @if (field.type !== 'checkbox') {
+                <label [for]="field.key">
+                  {{ field.label }}
+                  @if (field.required) {
+                    <span class="required-indicator">*</span>
+                  }
+                </label>
+              }
+
+              @switch (field.type) {
+                @case ('textarea') {
+                  <textarea
+                    [id]="field.key"
+                    [formControlName]="field.key"
+                    [placeholder]="field.placeholder"
+                    rows="4"
+                  ></textarea>
+                }
+
+                @case ('select') {
+                  <select [id]="field.key" [formControlName]="field.key">
+                    <option value="">{{ field.placeholder || 'Selecione' }}</option>
+                    @for (option of field.options ?? []; track option.value) {
+                      <option [value]="option.value">{{ option.label }}</option>
+                    }
+                  </select>
+                }
+
+                @case ('multiselect') {
+                  <select [id]="field.key" [formControlName]="field.key" multiple>
+                    @for (option of field.options ?? []; track option.value) {
+                      <option [value]="option.value">{{ option.label }}</option>
+                    }
+                  </select>
+                }
+
+                @case ('radio') {
+                  <div class="choice-group">
+                    @for (option of field.options ?? []; track option.value) {
+                      <label class="choice-item">
+                        <input
+                          type="radio"
+                          [formControlName]="field.key"
+                          [value]="option.value"
+                        />
+                        <span>{{ option.label }}</span>
+                      </label>
+                    }
+                  </div>
+                }
+
+                @case ('checkbox') {
+                  <label class="checkbox-field">
+                    <input type="checkbox" [formControlName]="field.key" />
+                    <span>
+                      {{ field.label }}
+                      @if (field.required) {
+                        <span class="required-indicator">*</span>
+                      }
+                    </span>
+                  </label>
+                }
+
+                @case ('combobox') {
+                  <div class="combobox-wrapper">
+                    <input
+                      [id]="field.key"
+                      [type]="getInputType(field.type)"
+                      [formControlName]="field.key"
+                      [placeholder]="field.placeholder"
+                      [attr.list]="'list-' + field.id"
+                    />
+                    <datalist [id]="'list-' + field.id">
+                      @for (option of field.options ?? []; track option.value) {
+                        <option [value]="option.value">{{ option.label }}</option>
+                      }
+                    </datalist>
+                  </div>
+                }
+
+                @default {
+                  <input
+                    [id]="field.key"
+                    [type]="getInputType(field.type)"
+                    [formControlName]="field.key"
+                    [placeholder]="field.placeholder"
+                  />
+                }
+              }
+            </div>
+          }
+        </form>
+
+        @if (generatedSchema) {
+          <div class="schema-panel">
+            <div class="schema-panel__header">
+              <span>Schema gerado</span>
+            </div>
+            <pre>{{ generatedSchema }}</pre>
+          </div>
+        }
+      </section>
+    </section>
+  </main>
+</div>
