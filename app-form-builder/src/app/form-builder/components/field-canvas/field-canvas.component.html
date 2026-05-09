@@ -45,20 +45,19 @@
         <div class="section-stack">
           @for (placeholderId of getPlaceholderIds(section); track placeholderId; let rowIndex = $index) {
             <div
-            class="row-placeholder"
-            [id]="placeholderId"
-            cdkDropList
-            [cdkDropListData]="placeholderDropData"
-            [cdkDropListConnectedTo]="connectedDropListIds"
-            (cdkDropListDropped)="dropOnPlaceholder($event, section, rowIndex)"
-          >
+              class="row-placeholder"
+              [id]="placeholderId"
+              cdkDropList
+              [cdkDropListData]="placeholderDropData"
+              [cdkDropListConnectedTo]="connectedDropListIds"
+              (cdkDropListDropped)="dropOnPlaceholder($event, section, rowIndex)"
+            >
               <span>Arraste aqui para criar uma nova linha</span>
             </div>
 
             @if (section.rows[rowIndex]; as row) {
               <div
                 class="canvas-row"
-                [style.grid-template-columns]="builderState.getCanvasRowTemplateColumns(row.fields.length)"
                 [id]="getRowDropListId(row.id)"
                 cdkDropList
                 [cdkDropListData]="row.fields"
@@ -77,37 +76,39 @@
                   </div>
 
                   @if (row.fields[fieldIndex]; as field) {
-                    <article
-                      class="field-card"
-                      [class.field-card--active]="builderState.selectedFieldId() === field.id"
-                      cdkDrag
-                      (click)="builderState.selectField(field.id)"
-                    >
-                      <div class="field-card__header">
-                        <div>
-                          <strong>{{ field.label || 'Novo campo' }}</strong>
-                          <span>{{ field.type }}</span>
-                        </div>
+                    <div class="field-slot">
+                      <article
+                        class="field-card"
+                        [class.field-card--active]="builderState.selectedFieldId() === field.id"
+                        cdkDrag
+                        (click)="builderState.selectField(field.id)"
+                      >
+                        <div class="field-card__header">
+                          <div>
+                            <strong>{{ field.label || 'Novo campo' }}</strong>
+                            <span>{{ field.type }}</span>
+                          </div>
 
-                        <div class="card-actions">
-                          <button
-                            type="button"
-                            class="ghost-button"
-                            (click)="$event.stopPropagation(); builderState.duplicateField(field.id)"
-                          >
-                            Duplicar
-                          </button>
+                          <div class="card-actions">
+                            <button
+                              type="button"
+                              class="ghost-button"
+                              (click)="$event.stopPropagation(); builderState.duplicateField(field.id)"
+                            >
+                              Duplicar
+                            </button>
 
-                          <button
-                            type="button"
-                            class="ghost-button"
-                            (click)="$event.stopPropagation(); builderState.removeField(field.id)"
-                          >
-                            Remover
-                          </button>
+                            <button
+                              type="button"
+                              class="ghost-button"
+                              (click)="$event.stopPropagation(); builderState.removeField(field.id)"
+                            >
+                              Remover
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    </article>
+                      </article>
+                    </div>
                   }
                 }
               </div>

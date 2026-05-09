@@ -133,9 +133,9 @@
   place-items: center;
   padding: 8px 12px;
   border-radius: 12px;
-  border: 2px dashed transparent;
-  background: rgba(15, 23, 42, 0.05);
-  color: #61718c;
+  border: 1px dashed #cad6e7;
+  background: #f8fbff;
+  color: #70809a;
   font-size: 0.84rem;
   text-align: center;
   transition:
@@ -145,38 +145,45 @@
 }
 
 .canvas-row {
-  display: grid;
-  gap: 12px;
+  display: flex;
+  gap: 8px;
   align-items: stretch;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 2px 0;
+}
+
+.field-slot {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
 }
 
 .inline-placeholder {
-  min-height: 100%;
-  border-radius: 10px;
-  border: 2px dashed transparent;
-  background: rgba(15, 23, 42, 0.05);
+  flex: 0 0 12px;
+  width: 12px;
+  min-width: 12px;
+  min-height: 88px;
+  border-radius: 999px;
+  border: 1px dashed transparent;
+  background: transparent;
   transition:
     background-color 0.18s ease,
-    border-color 0.18s ease,
-    transform 0.18s ease;
+    border-color 0.18s ease;
 }
 
-.row-placeholder.cdk-drop-list-dragging,
-.inline-placeholder.cdk-drop-list-dragging,
-.cdk-drop-list-receiving {
-  border-color: #5a8cff;
-  background: rgba(90, 140, 255, 0.16);
+.row-placeholder.cdk-drop-list-receiving,
+.inline-placeholder.cdk-drop-list-receiving {
+  border-color: #7da7ff;
+  background: rgba(125, 167, 255, 0.12);
 }
 
 .row-placeholder.cdk-drop-list-receiving {
-  min-height: 54px;
-}
-
-.inline-placeholder.cdk-drop-list-receiving {
-  transform: scaleY(1.02);
+  min-height: 46px;
 }
 
 .field-card {
+  width: 100%;
   padding: 18px;
   border: 1px solid #d8e0ec;
   border-radius: 18px;
@@ -196,7 +203,7 @@
 
 .field-card--active {
   border-color: #5a8cff;
-  box-shadow: 0 16px 30px rgba(31, 94, 255, 0.12);
+  box-shadow: 0 12px 24px rgba(31, 94, 255, 0.1);
 }
 
 .field-card__header {
@@ -204,11 +211,22 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-width: 0;
+}
+
+.field-card__header > div:first-child {
+  min-width: 0;
 }
 
 .field-card__header strong,
 .field-card__header span {
   display: block;
+}
+
+.field-card__header strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .field-card__header span {
@@ -227,11 +245,13 @@
 .cdk-drag-preview {
   box-sizing: border-box;
   border-radius: 16px;
-  box-shadow: 0 20px 42px rgba(15, 23, 42, 0.2);
+  background: #fff;
+  border: 1px solid #d8e0ec;
+  box-shadow: 0 16px 30px rgba(15, 23, 42, 0.12);
 }
 
 .cdk-drag-placeholder {
-  opacity: 0.35;
+  opacity: 0.15;
 }
 
 @media (max-width: 720px) {
@@ -244,5 +264,22 @@
   .field-card__header {
     display: grid;
     grid-template-columns: 1fr;
+  }
+
+  .canvas-row {
+    flex-direction: column;
+    overflow-x: visible;
+  }
+
+  .field-slot {
+    width: 100%;
+  }
+
+  .inline-placeholder {
+    width: 100%;
+    min-width: 100%;
+    min-height: 16px;
+    flex-basis: 16px;
+    border-radius: 10px;
   }
 }
