@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit, signal } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormGroup } from '@angular/forms';
 import { FormField, TableFieldColumn } from '../../models/form-field.model';
@@ -57,7 +57,7 @@ type TableRowValue = Record<string, string>;
     </div>
   `
 })
-export class FormsetFieldRendererComponent implements OnInit {
+export class FormsetFieldRendererComponent implements OnInit, OnChanges {
   @Input({ required: true }) field!: FormField;
   @Input({ required: true }) controlName!: string;
   @Input({ required: true }) formGroup!: FormGroup;
@@ -66,9 +66,13 @@ export class FormsetFieldRendererComponent implements OnInit {
   readonly columns = signal<TableFieldColumn[]>([]);
 
   ngOnInit(): void {
-    this.columns.set(this.field.tableConfig?.columns ?? []);
-    const currentValue = this.formGroup.get(this.controlName)?.value;
-    this.rows.set(Array.isArray(currentValue) ? currentValue : []);
+    this.refreshFromInputs();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['field'] || changes['controlName']) {
+      this.refreshFromInputs();
+    }
   }
 
   addRow(): void {
@@ -109,6 +113,44 @@ export class FormsetFieldRendererComponent implements OnInit {
       acc[column.key] = '';
       return acc;
     }, {});
+  }
+
+  private refreshFromInputs(): void {
+    const columns = this.field.tableConfig?.columns ?? [];
+    this.columns.set(columns);
+
+    const currentValue = this.formGroup.get(this.controlName)?.value;
+    const incomingRows = Array.isArray(currentValue) ? (currentValue as TableRowValue[]) : [];
+    const normalizedRows = this.normalizeRows(incomingRows, columns);
+    this.rows.set(normalizedRows);
+
+    if (normalizedRows !== incomingRows) {
+      this.syncControl(normalizedRows);
+    }
+  }
+
+  private normalizeRows(rows: TableRowValue[], columns: TableFieldColumn[]): TableRowValue[] {
+    if (rows.length === 0) {
+      return rows;
+    }
+
+    const keys = columns.map((column) => column.key);
+    let changed = false;
+
+    const nextRows = rows.map((row) => {
+      const nextRow: TableRowValue = { ...row };
+
+      for (const key of keys) {
+        if (!(key in nextRow)) {
+          nextRow[key] = '';
+          changed = true;
+        }
+      }
+
+      return nextRow;
+    });
+
+    return changed ? nextRows : rows;
   }
 
   private syncControl(rows: TableRowValue[]): void {
