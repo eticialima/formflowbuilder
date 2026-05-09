@@ -1,8 +1,10 @@
 # FormFlowBuilder
 
+![Form Builder Interface](./doc/Screenshot_1.png)
+
 Modern drag-and-drop form builder built with Angular.
 
-## ✨ Features
+## Features
 
 * Drag and drop form builder
 * Dynamic form rendering
@@ -16,7 +18,7 @@ Modern drag-and-drop form builder built with Angular.
 
 ---
 
-# 🚀 Technologies
+# Technologies
 
 * Angular
 * Angular CDK DragDrop
@@ -26,7 +28,7 @@ Modern drag-and-drop form builder built with Angular.
 
 ---
 
-# 🧩 Available Fields
+# Available Fields
 
 Default fields:
 
@@ -46,7 +48,7 @@ Custom fields:
 
 ---
 
-# 🏗️ Builder Flow
+# Builder Flow
 
 ```txt
 Drag field
@@ -58,7 +60,7 @@ Drag field
 
 ---
 
-# 📦 Schema Example
+# Schema Example
 
 ```json
 {
@@ -94,7 +96,7 @@ Drag field
 
 ---
 
-# 🧠 Project Goal
+# Project Goal
 
 FormFlowBuilder was created to provide a simple and flexible way to build dynamic forms visually.
 
@@ -107,7 +109,7 @@ The idea is to allow developers and teams to:
 
 ---
 
-# 🔥 Future Features
+# Future Features
 
 * Form versioning
 * Conditional logic
@@ -122,7 +124,7 @@ The idea is to allow developers and teams to:
 
 ---
 
-# ⚙️ Installation
+# Installation
 
 ```bash
 npm install
@@ -134,7 +136,7 @@ ng serve
 
 ---
 
-# 📌 Dependencies
+# Dependencies
 
 ```bash
 npm install @angular/cdk
@@ -144,7 +146,7 @@ npm install @angular/animations
 
 ---
 
-# 🛠️ Development
+# Development
 
 Run locally:
 
@@ -160,7 +162,7 @@ http://localhost:4200
  
 ---
 
-# 👩‍💻 Author
+# Author
 
 Created and developed by **Leticia Lima**.
 
@@ -172,6 +174,6 @@ Linkedin: `@leticiarenata`
 ---
 
 
-# 📄 License
+# License
 
 MIT
