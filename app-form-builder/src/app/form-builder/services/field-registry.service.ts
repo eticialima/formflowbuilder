@@ -279,10 +279,38 @@ export class FieldRegistryService {
     { code: 'GB', label: 'Reino Unido', dialCode: '+44' }
   ];
 
+  private readonly paletteOrder: FormFieldType[] = [
+    'text',
+    'textarea',
+    'number',
+    'select',
+    'checkbox',
+    'radio',
+    'date',
+    'phone',
+    'cpf_cnpj',
+    'cep',
+    'combobox',
+    'multiselect',
+    'currency',
+    'percentage',
+    'time',
+    'datetime',
+    'file',
+    'table',
+    'formset',
+    'tags',
+    'divider',
+    'switch'
+  ];
+
   getPaletteItems(): FieldPaletteItem[] {
-    return Object.values(this.definitions)
-      .filter(({ type }) => type !== 'money')
-      .map(({ type, label }) => ({ type, label }));
+    return this.paletteOrder
+      .filter((type) => type !== 'money')
+      .map((type) => {
+        const def = this.definitions[type];
+        return { type, label: def.label };
+      });
   }
 
   getDefinition(type: FormFieldType): FieldDefinition {
