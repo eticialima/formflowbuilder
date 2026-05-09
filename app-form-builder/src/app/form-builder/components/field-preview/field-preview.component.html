@@ -20,7 +20,7 @@
             >
               @for (field of row.fields; track field.id) {
                 <div class="preview-field">
-                  @if (field.type !== 'checkbox') {
+                  @if (field.type !== 'checkbox' && field.type !== 'switch' && field.type !== 'divider') {
                     <label [for]="builderState.getControlName(field.id)">
                       {{ field.label }}
                       @if (field.required) {
@@ -34,6 +34,10 @@
                     [controlName]="builderState.getControlName(field.id)"
                     [formGroup]="builderState.previewForm"
                   />
+
+                  @if (getErrorMessage(field); as errorMessage) {
+                    <small class="preview-error">{{ errorMessage }}</small>
+                  }
                 </div>
               }
             </div>

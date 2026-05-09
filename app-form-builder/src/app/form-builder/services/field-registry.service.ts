@@ -3,11 +3,17 @@ import { CheckboxFieldRendererComponent } from '../components/field-renderers/ch
 import { ComboboxFieldRendererComponent } from '../components/field-renderers/combobox-field-renderer.component';
 import { CepFieldRendererComponent } from '../components/field-renderers/cep-field-renderer.component';
 import { CpfCnpjFieldRendererComponent } from '../components/field-renderers/cpf-cnpj-field-renderer.component';
+import { CurrencyFieldRendererComponent } from '../components/field-renderers/currency-field-renderer.component';
+import { DateLikeFieldRendererComponent } from '../components/field-renderers/date-like-field-renderer.component';
+import { DividerFieldRendererComponent } from '../components/field-renderers/divider-field-renderer.component';
 import { MultiselectFieldRendererComponent } from '../components/field-renderers/multiselect-field-renderer.component';
 import { NumberFieldRendererComponent } from '../components/field-renderers/number-field-renderer.component';
+import { PercentageFieldRendererComponent } from '../components/field-renderers/percentage-field-renderer.component';
 import { PhoneFieldRendererComponent } from '../components/field-renderers/phone-field-renderer.component';
 import { RadioFieldRendererComponent } from '../components/field-renderers/radio-field-renderer.component';
 import { SelectFieldRendererComponent } from '../components/field-renderers/select-field-renderer.component';
+import { SwitchFieldRendererComponent } from '../components/field-renderers/switch-field-renderer.component';
+import { TagsFieldRendererComponent } from '../components/field-renderers/tags-field-renderer.component';
 import { TextFieldRendererComponent } from '../components/field-renderers/text-field-renderer.component';
 import { TextareaFieldRendererComponent } from '../components/field-renderers/textarea-field-renderer.component';
 import { DefaultFieldSettingsEditorComponent } from '../components/field-editors/default-field-settings-editor.component';
@@ -52,6 +58,66 @@ export class FieldRegistryService {
       previewComponent: NumberFieldRendererComponent,
       editorComponent: DefaultFieldSettingsEditorComponent
     },
+    currency: {
+      type: 'currency',
+      label: 'Currency',
+      defaultLabelPrefix: 'Currency',
+      defaultPlaceholder: 'R$ 0,00',
+      inputType: 'text',
+      supportsOptions: false,
+      previewComponent: CurrencyFieldRendererComponent,
+      editorComponent: DefaultFieldSettingsEditorComponent
+    },
+    money: {
+      type: 'money',
+      label: 'Money',
+      defaultLabelPrefix: 'Money',
+      defaultPlaceholder: 'R$ 0,00',
+      inputType: 'text',
+      supportsOptions: false,
+      previewComponent: CurrencyFieldRendererComponent,
+      editorComponent: DefaultFieldSettingsEditorComponent
+    },
+    percentage: {
+      type: 'percentage',
+      label: 'Percentage',
+      defaultLabelPrefix: 'Percentage',
+      defaultPlaceholder: '0%',
+      inputType: 'text',
+      supportsOptions: false,
+      previewComponent: PercentageFieldRendererComponent,
+      editorComponent: DefaultFieldSettingsEditorComponent
+    },
+    time: {
+      type: 'time',
+      label: 'Hora',
+      defaultLabelPrefix: 'Hora',
+      defaultPlaceholder: '',
+      inputType: 'time',
+      supportsOptions: false,
+      previewComponent: DateLikeFieldRendererComponent,
+      editorComponent: DefaultFieldSettingsEditorComponent
+    },
+    date: {
+      type: 'date',
+      label: 'Data',
+      defaultLabelPrefix: 'Data',
+      defaultPlaceholder: '',
+      inputType: 'date',
+      supportsOptions: false,
+      previewComponent: DateLikeFieldRendererComponent,
+      editorComponent: DefaultFieldSettingsEditorComponent
+    },
+    datetime: {
+      type: 'datetime',
+      label: 'Data e Hora',
+      defaultLabelPrefix: 'Data Hora',
+      defaultPlaceholder: '',
+      inputType: 'datetime-local',
+      supportsOptions: false,
+      previewComponent: DateLikeFieldRendererComponent,
+      editorComponent: DefaultFieldSettingsEditorComponent
+    },
     checkbox: {
       type: 'checkbox',
       label: 'Checkbox',
@@ -60,6 +126,16 @@ export class FieldRegistryService {
       inputType: 'checkbox',
       supportsOptions: false,
       previewComponent: CheckboxFieldRendererComponent,
+      editorComponent: DefaultFieldSettingsEditorComponent
+    },
+    switch: {
+      type: 'switch',
+      label: 'Switch',
+      defaultLabelPrefix: 'Switch',
+      defaultPlaceholder: '',
+      inputType: 'checkbox',
+      supportsOptions: false,
+      previewComponent: SwitchFieldRendererComponent,
       editorComponent: DefaultFieldSettingsEditorComponent
     },
     select: {
@@ -112,6 +188,26 @@ export class FieldRegistryService {
       previewComponent: MultiselectFieldRendererComponent,
       editorComponent: MultiselectFieldSettingsEditorComponent
     },
+    tags: {
+      type: 'tags',
+      label: 'Tags',
+      defaultLabelPrefix: 'Tags',
+      defaultPlaceholder: '',
+      inputType: 'text',
+      supportsOptions: true,
+      previewComponent: TagsFieldRendererComponent,
+      editorComponent: DefaultFieldSettingsEditorComponent
+    },
+    divider: {
+      type: 'divider',
+      label: 'Divider',
+      defaultLabelPrefix: 'Secao',
+      defaultPlaceholder: '',
+      inputType: 'text',
+      supportsOptions: false,
+      previewComponent: DividerFieldRendererComponent,
+      editorComponent: DefaultFieldSettingsEditorComponent
+    },
     cpf_cnpj: {
       type: 'cpf_cnpj',
       label: 'CPF / CNPJ',
@@ -149,7 +245,9 @@ export class FieldRegistryService {
   ];
 
   getPaletteItems(): FieldPaletteItem[] {
-    return Object.values(this.definitions).map(({ type, label }) => ({ type, label }));
+    return Object.values(this.definitions)
+      .filter(({ type }) => type !== 'money')
+      .map(({ type, label }) => ({ type, label }));
   }
 
   getDefinition(type: FormFieldType): FieldDefinition {

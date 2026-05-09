@@ -1,5 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { FieldFactoryService } from './field-factory.service';
 import { FieldRegistryService } from './field-registry.service';
 import {
@@ -30,6 +31,7 @@ export class FormBuilderStateService {
 
   previewForm: FormGroup;
   private fieldControlNames = new Map<string, string>();
+  private previewLogSubscriptions: Subscription[] = [];
 
   constructor(
     private readonly formBuilder: FormBuilder,
@@ -498,6 +500,8 @@ export class FormBuilderStateService {
   }
 
   private rebuildPreviewForm(): void {
+    this.clearPreviewLogSubscriptions();
+
     const currentValues = this.previewForm.getRawValue() as Record<string, string | boolean | string[]>;
     const controls: Record<string, FormControl> = {};
     const usedKeys = new Set<string>();
@@ -520,6 +524,7 @@ export class FormBuilderStateService {
 
     this.fieldControlNames = nextFieldControlNames;
     this.previewForm = this.formBuilder.group(controls);
+    this.setupPreviewLogSubscriptions();
   }
 
   private insertField(
@@ -658,11 +663,11 @@ export class FormBuilderStateService {
   }
 
   private getDefaultControlValue(field: FormField): string | boolean | string[] {
-    if (field.type === 'checkbox') {
+    if (field.type === 'checkbox' || field.type === 'switch') {
       return false;
     }
 
-    if (field.type === 'multiselect') {
+    if (field.type === 'multiselect' || field.type === 'tags') {
       return [];
     }
 
@@ -673,7 +678,7 @@ export class FormBuilderStateService {
     const validators: ValidatorFn[] = [];
 
     if (field.required) {
-      if (field.type === 'checkbox') {
+      if (field.type === 'checkbox' || field.type === 'switch') {
         validators.push(Validators.requiredTrue);
       } else {
         validators.push(Validators.required);
@@ -685,6 +690,10 @@ export class FormBuilderStateService {
 
       if (variant === 'email') {
         validators.push(Validators.email);
+      }
+
+      if (variant === 'password') {
+        validators.push(Validators.minLength(8));
       }
 
       if (variant === 'url') {
@@ -753,5 +762,36 @@ export class FormBuilderStateService {
       columnIndex,
       columnsInRow: row.fields.length
     };
+  }
+
+  private setupPreviewLogSubscriptions(): void {
+    for (const field of this.fields()) {
+      const controlName = this.getControlName(field.id);
+      const control = this.previewForm.get(controlName);
+
+      if (!control) {
+        continue;
+      }
+
+      this.previewLogSubscriptions.push(
+        control.valueChanges.subscribe((value) => {
+          console.log('[field output]', {
+            id: field.id,
+            key: field.key,
+            label: field.label,
+            type: field.type,
+            value
+          });
+        })
+      );
+    }
+  }
+
+  private clearPreviewLogSubscriptions(): void {
+    for (const subscription of this.previewLogSubscriptions) {
+      subscription.unsubscribe();
+    }
+
+    this.previewLogSubscriptions = [];
   }
 }

@@ -28,6 +28,14 @@ import { FormBuilderStateService } from '../../services/form-builder-state.servi
           <option value="url">Link</option>
         </select>
       </label>
+
+      @if ((field.textConfig?.variant ?? 'plain') === 'password') {
+        <small class="helper-text">Senha usa validacao minima de 8 caracteres.</small>
+      }
+
+      @if ((field.textConfig?.variant ?? 'plain') === 'url') {
+        <small class="helper-text">Link espera formato com http:// ou https://.</small>
+      }
     </div>
   `,
   styles: [
@@ -54,6 +62,12 @@ import { FormBuilderStateService } from '../../services/form-builder-state.servi
         font-size: 0.92rem;
         font-weight: 600;
         color: #32425c;
+      }
+
+      .helper-text {
+        margin: 0;
+        font-size: 0.82rem;
+        color: #61718c;
       }
     `
   ]
