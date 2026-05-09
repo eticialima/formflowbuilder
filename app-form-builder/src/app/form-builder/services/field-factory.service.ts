@@ -54,6 +54,26 @@ export class FieldFactoryService {
               stateKey: 'uf',
               complementKey: 'complemento'
             }
+          : undefined,
+      fileConfig:
+        type === 'file'
+          ? {
+              accept: '',
+              mode: 'single'
+            }
+          : undefined,
+      tableConfig:
+        type === 'table' || type === 'formset'
+          ? {
+              columns: [
+                { key: 'coluna_1', label: 'Coluna 1', type: 'text' },
+                { key: 'coluna_2', label: 'Coluna 2', type: 'text' }
+              ],
+              mockData: [
+                { coluna_1: 'Dado 1', coluna_2: 'Valor 1' },
+                { coluna_1: 'Dado 2', coluna_2: 'Valor 2' }
+              ]
+            }
           : undefined
     };
   }

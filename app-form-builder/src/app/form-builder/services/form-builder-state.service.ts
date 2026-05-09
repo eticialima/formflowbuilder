@@ -6,6 +6,7 @@ import { FieldRegistryService } from './field-registry.service';
 import {
   CepFieldConfig,
   ComboboxFieldConfig,
+  FileFieldConfig,
   FormField,
   FormFieldLayout,
   FormFieldType,
@@ -348,6 +349,76 @@ export class FormBuilderStateService {
     this.rebuildPreviewForm();
   }
 
+  updateFileConfig(fieldId: string, patch: Partial<FileFieldConfig>): void {
+    this.sections.set(
+      this.sections().map((section) => ({
+        ...section,
+        rows: section.rows.map((row) => ({
+          ...row,
+          fields: row.fields.map((field) =>
+            field.id === fieldId
+              ? {
+                  ...field,
+                  fileConfig: {
+                    accept: '',
+                    mode: 'single',
+                    ...field.fileConfig,
+                    ...patch
+                  }
+                }
+              : field
+          )
+        }))
+      }))
+    );
+
+    this.rebuildPreviewForm();
+  }
+
+  updateTableColumns(fieldId: string, rawValue: string): void {
+    const columns = rawValue
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line, index): NonNullable<FormField['tableConfig']>['columns'][number] => {
+        const [label, key, type] = line.split('|').map((part) => part.trim());
+
+        return {
+          label: label || `Coluna ${index + 1}`,
+          key: key || this.fieldFactory.toSafeKey(label || `coluna_${index + 1}`),
+          type: type === 'number' || type === 'date' ? type : 'text'
+        };
+      });
+
+    // Generate mock data with new columns
+    const mockData = [
+      Object.fromEntries(columns.map((col, idx) => [col.key, `Dado ${idx + 1}`])),
+      Object.fromEntries(columns.map((col, idx) => [col.key, `Valor ${idx + 1}`]))
+    ];
+
+    this.sections.set(
+      this.sections().map((section) => ({
+        ...section,
+        rows: section.rows.map((row) => ({
+          ...row,
+          fields: row.fields.map((field) =>
+            field.id === fieldId
+              ? {
+                  ...field,
+                  tableConfig: {
+                    columns,
+                    mockData
+                  }
+                }
+              : field
+          )
+        }))
+      }))
+    );
+
+    this.rebuildPreviewForm();
+  }
+
   createAddressFieldsFromCep(fieldId: string): void {
     const location = this.findFieldLocation(fieldId);
     const cepField = location?.field;
@@ -433,6 +504,12 @@ export class FormBuilderStateService {
     return this.fieldFactory.getOptionsText(field.options);
   }
 
+  getTableColumnsText(field: FormField): string {
+    return (field.tableConfig?.columns ?? [])
+      .map((column) => `${column.label}|${column.key}|${column.type}`)
+      .join('\n');
+  }
+
   getControlName(fieldId: string): string {
     return this.fieldControlNames.get(fieldId) ?? '';
   }
@@ -502,7 +579,7 @@ export class FormBuilderStateService {
   private rebuildPreviewForm(): void {
     this.clearPreviewLogSubscriptions();
 
-    const currentValues = this.previewForm.getRawValue() as Record<string, string | boolean | string[]>;
+    const currentValues = this.previewForm.getRawValue() as Record<string, unknown>;
     const controls: Record<string, FormControl> = {};
     const usedKeys = new Set<string>();
     const nextFieldControlNames = new Map<string, string>();
@@ -662,13 +739,17 @@ export class FormBuilderStateService {
     });
   }
 
-  private getDefaultControlValue(field: FormField): string | boolean | string[] {
+  private getDefaultControlValue(field: FormField): string | boolean | string[] | Record<string, string>[] {
     if (field.type === 'checkbox' || field.type === 'switch') {
       return false;
     }
 
-    if (field.type === 'multiselect' || field.type === 'tags') {
+    if (field.type === 'multiselect' || field.type === 'tags' || field.type === 'file') {
       return [];
+    }
+
+    if (field.type === 'table' || field.type === 'formset') {
+      return field.tableConfig?.mockData ?? [];
     }
 
     return '';

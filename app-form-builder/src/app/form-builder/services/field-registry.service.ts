@@ -6,6 +6,8 @@ import { CpfCnpjFieldRendererComponent } from '../components/field-renderers/cpf
 import { CurrencyFieldRendererComponent } from '../components/field-renderers/currency-field-renderer.component';
 import { DateLikeFieldRendererComponent } from '../components/field-renderers/date-like-field-renderer.component';
 import { DividerFieldRendererComponent } from '../components/field-renderers/divider-field-renderer.component';
+import { FileFieldRendererComponent } from '../components/field-renderers/file-field-renderer.component';
+import { FormsetFieldRendererComponent } from '../components/field-renderers/formset-field-renderer.component';
 import { MultiselectFieldRendererComponent } from '../components/field-renderers/multiselect-field-renderer.component';
 import { NumberFieldRendererComponent } from '../components/field-renderers/number-field-renderer.component';
 import { PercentageFieldRendererComponent } from '../components/field-renderers/percentage-field-renderer.component';
@@ -14,13 +16,16 @@ import { RadioFieldRendererComponent } from '../components/field-renderers/radio
 import { SelectFieldRendererComponent } from '../components/field-renderers/select-field-renderer.component';
 import { SwitchFieldRendererComponent } from '../components/field-renderers/switch-field-renderer.component';
 import { TagsFieldRendererComponent } from '../components/field-renderers/tags-field-renderer.component';
+import { TableFieldRendererComponent } from '../components/field-renderers/table-field-renderer.component';
 import { TextFieldRendererComponent } from '../components/field-renderers/text-field-renderer.component';
 import { TextareaFieldRendererComponent } from '../components/field-renderers/textarea-field-renderer.component';
 import { DefaultFieldSettingsEditorComponent } from '../components/field-editors/default-field-settings-editor.component';
+import { FileFieldSettingsEditorComponent } from '../components/field-editors/file-field-settings-editor.component';
 import { MultiselectFieldSettingsEditorComponent } from '../components/field-editors/multiselect-field-settings-editor.component';
 import { PhoneFieldSettingsEditorComponent } from '../components/field-editors/phone-field-settings-editor.component';
 import { ComboboxFieldSettingsEditorComponent } from '../components/field-editors/combobox-field-settings-editor.component';
 import { CepFieldSettingsEditorComponent } from '../components/field-editors/cep-field-settings-editor.component';
+import { TableFieldSettingsEditorComponent } from '../components/field-editors/table-field-settings-editor.component';
 import { TextFieldSettingsEditorComponent } from '../components/field-editors/text-field-settings-editor.component';
 import { FieldDefinition, FieldPaletteItem, PhoneCountryOption } from '../models/field-registry.model';
 import { FormFieldType } from '../models/form-field.model';
@@ -207,6 +212,36 @@ export class FieldRegistryService {
       supportsOptions: false,
       previewComponent: DividerFieldRendererComponent,
       editorComponent: DefaultFieldSettingsEditorComponent
+    },
+    file: {
+      type: 'file',
+      label: 'Arquivo',
+      defaultLabelPrefix: 'Arquivo',
+      defaultPlaceholder: '',
+      inputType: 'file',
+      supportsOptions: false,
+      previewComponent: FileFieldRendererComponent,
+      editorComponent: FileFieldSettingsEditorComponent
+    },
+    table: {
+      type: 'table',
+      label: 'Table',
+      defaultLabelPrefix: 'Tabela',
+      defaultPlaceholder: '',
+      inputType: 'text',
+      supportsOptions: false,
+      previewComponent: TableFieldRendererComponent,
+      editorComponent: TableFieldSettingsEditorComponent
+    },
+    formset: {
+      type: 'formset',
+      label: 'Formset',
+      defaultLabelPrefix: 'Formset',
+      defaultPlaceholder: '',
+      inputType: 'text',
+      supportsOptions: false,
+      previewComponent: FormsetFieldRendererComponent,
+      editorComponent: TableFieldSettingsEditorComponent
     },
     cpf_cnpj: {
       type: 'cpf_cnpj',

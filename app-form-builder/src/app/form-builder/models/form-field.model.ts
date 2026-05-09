@@ -17,6 +17,9 @@ export type FormFieldType =
   | 'multiselect'
   | 'tags'
   | 'divider'
+  | 'file'
+  | 'table'
+  | 'formset'
   | 'cpf_cnpj'
   | 'cep';
 
@@ -56,6 +59,22 @@ export interface CepFieldConfig {
   complementKey: string;
 }
 
+export interface FileFieldConfig {
+  accept: string;
+  mode: 'single' | 'multiple';
+}
+
+export interface TableFieldColumn {
+  key: string;
+  label: string;
+  type: 'text' | 'number' | 'date';
+}
+
+export interface TableFieldConfig {
+  columns: TableFieldColumn[];
+  mockData?: Record<string, string>[];
+}
+
 export interface FormFieldLayout {
   sectionId: string;
   sectionIndex: number;
@@ -78,6 +97,8 @@ export interface FormField {
   comboboxConfig?: ComboboxFieldConfig;
   multiselectConfig?: MultiselectFieldConfig;
   cepConfig?: CepFieldConfig;
+  fileConfig?: FileFieldConfig;
+  tableConfig?: TableFieldConfig;
   layout?: FormFieldLayout;
 }
 
