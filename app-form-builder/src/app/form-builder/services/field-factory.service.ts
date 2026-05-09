@@ -22,7 +22,20 @@ export class FieldFactoryService {
         type === 'phone'
           ? {
               allowCountrySelect: true,
-              defaultCountry: 'BR'
+              defaultCountry: 'BR',
+              validateBrazilPhone: true
+            }
+          : undefined,
+      comboboxConfig:
+        type === 'combobox'
+          ? {
+              allowCustomValue: true
+            }
+          : undefined,
+      multiselectConfig:
+        type === 'multiselect'
+          ? {
+              mode: 'list'
             }
           : undefined
     };

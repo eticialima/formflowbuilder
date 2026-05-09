@@ -41,6 +41,19 @@ import { FieldRegistryService } from '../../services/field-registry.service';
           }
         </select>
       </label>
+
+      <label class="config-field config-field--inline">
+        <span>Validar telefone brasileiro (+55)</span>
+        <input
+          type="checkbox"
+          [checked]="field.phoneConfig?.validateBrazilPhone ?? true"
+          (change)="
+            builderState.updatePhoneConfig(field.id, {
+              validateBrazilPhone: $any($event.target).checked
+            })
+          "
+        />
+      </label>
     </div>
   `,
   styles: [

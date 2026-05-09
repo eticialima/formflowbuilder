@@ -17,6 +17,17 @@ export interface FormFieldOption {
 export interface PhoneFieldConfig {
   allowCountrySelect: boolean;
   defaultCountry: string;
+  validateBrazilPhone: boolean;
+}
+
+export interface ComboboxFieldConfig {
+  allowCustomValue: boolean;
+}
+
+export type MultiselectFieldMode = 'list' | 'checkbox';
+
+export interface MultiselectFieldConfig {
+  mode: MultiselectFieldMode;
 }
 
 export interface FormFieldLayout {
@@ -37,6 +48,8 @@ export interface FormField {
   required: boolean;
   options?: FormFieldOption[];
   phoneConfig?: PhoneFieldConfig;
+  comboboxConfig?: ComboboxFieldConfig;
+  multiselectConfig?: MultiselectFieldConfig;
   layout?: FormFieldLayout;
 }
 

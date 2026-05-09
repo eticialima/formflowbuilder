@@ -3,12 +3,14 @@ import { FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@a
 import { FieldFactoryService } from './field-factory.service';
 import { FieldRegistryService } from './field-registry.service';
 import {
+  ComboboxFieldConfig,
   FormField,
   FormFieldLayout,
   FormFieldType,
   FormRow,
   FormSchema,
   FormSection,
+  MultiselectFieldConfig,
   PhoneFieldConfig
 } from '../models/form-field.model';
 
@@ -224,6 +226,7 @@ export class FormBuilderStateService {
                   phoneConfig: {
                     allowCountrySelect: true,
                     defaultCountry: 'BR',
+                    validateBrazilPhone: true,
                     ...field.phoneConfig,
                     ...patch
                   }
@@ -233,6 +236,58 @@ export class FormBuilderStateService {
         }))
       }))
     );
+
+    this.rebuildPreviewForm();
+  }
+
+  updateComboboxConfig(fieldId: string, patch: Partial<ComboboxFieldConfig>): void {
+    this.sections.set(
+      this.sections().map((section) => ({
+        ...section,
+        rows: section.rows.map((row) => ({
+          ...row,
+          fields: row.fields.map((field) =>
+            field.id === fieldId
+              ? {
+                  ...field,
+                  comboboxConfig: {
+                    allowCustomValue: true,
+                    ...field.comboboxConfig,
+                    ...patch
+                  }
+                }
+              : field
+          )
+        }))
+      }))
+    );
+
+    this.rebuildPreviewForm();
+  }
+
+  updateMultiselectConfig(fieldId: string, patch: Partial<MultiselectFieldConfig>): void {
+    this.sections.set(
+      this.sections().map((section) => ({
+        ...section,
+        rows: section.rows.map((row) => ({
+          ...row,
+          fields: row.fields.map((field) =>
+            field.id === fieldId
+              ? {
+                  ...field,
+                  multiselectConfig: {
+                    mode: 'list',
+                    ...field.multiselectConfig,
+                    ...patch
+                  }
+                }
+              : field
+          )
+        }))
+      }))
+    );
+
+    this.rebuildPreviewForm();
   }
 
   getOptionsText(field: FormField): string {

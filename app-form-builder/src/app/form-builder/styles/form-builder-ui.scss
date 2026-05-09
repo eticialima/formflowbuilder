@@ -57,6 +57,97 @@
   gap: 12px;
 }
 
+.fb-phone-field--enhanced {
+  grid-template-columns: minmax(120px, 20%) minmax(0, 80%);
+  align-items: start;
+}
+
+.fb-phone-country {
+  font-size: 0.95rem;
+}
+
+.fb-phone-code-chip {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #cfd9e6;
+  border-radius: 12px;
+  background: #f8fbff;
+  color: #32425c;
+  font-weight: 600;
+}
+
+.fb-combobox {
+  position: relative;
+}
+
+.fb-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: grid;
+  gap: 4px;
+  max-height: 220px;
+  padding: 8px;
+  overflow-y: auto;
+  border: 1px solid #d6dfeb;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 16px 32px rgba(15, 23, 42, 0.12);
+  backdrop-filter: blur(8px);
+}
+
+.fb-dropdown-option {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #24324a;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fb-dropdown-option strong {
+  font-size: 0.94rem;
+}
+
+.fb-dropdown-option span {
+  font-size: 0.82rem;
+  color: #6f7d95;
+}
+
+.fb-dropdown-option:hover,
+.fb-dropdown-option--active {
+  background: #edf4ff;
+}
+
+.fb-dropdown-empty {
+  padding: 10px 12px;
+  color: #70809a;
+  font-size: 0.85rem;
+}
+
+.fb-help-text {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: #61718c;
+}
+
+.fb-help-text--error {
+  color: #d64545;
+}
+
+.fb-multiselect-list {
+  min-height: 130px;
+}
+
 .fb-section-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

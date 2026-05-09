@@ -9,7 +9,9 @@ import { SelectFieldRendererComponent } from '../components/field-renderers/sele
 import { TextFieldRendererComponent } from '../components/field-renderers/text-field-renderer.component';
 import { TextareaFieldRendererComponent } from '../components/field-renderers/textarea-field-renderer.component';
 import { DefaultFieldSettingsEditorComponent } from '../components/field-editors/default-field-settings-editor.component';
+import { MultiselectFieldSettingsEditorComponent } from '../components/field-editors/multiselect-field-settings-editor.component';
 import { PhoneFieldSettingsEditorComponent } from '../components/field-editors/phone-field-settings-editor.component';
+import { ComboboxFieldSettingsEditorComponent } from '../components/field-editors/combobox-field-settings-editor.component';
 import { FieldDefinition, FieldPaletteItem, PhoneCountryOption } from '../models/field-registry.model';
 import { FormFieldType } from '../models/form-field.model';
 
@@ -94,7 +96,7 @@ export class FieldRegistryService {
       inputType: 'text',
       supportsOptions: true,
       previewComponent: ComboboxFieldRendererComponent,
-      editorComponent: DefaultFieldSettingsEditorComponent
+      editorComponent: ComboboxFieldSettingsEditorComponent
     },
     multiselect: {
       type: 'multiselect',
@@ -104,14 +106,22 @@ export class FieldRegistryService {
       inputType: 'select',
       supportsOptions: true,
       previewComponent: MultiselectFieldRendererComponent,
-      editorComponent: DefaultFieldSettingsEditorComponent
+      editorComponent: MultiselectFieldSettingsEditorComponent
     }
   };
 
   private readonly phoneCountries: PhoneCountryOption[] = [
     { code: 'BR', label: 'Brasil', dialCode: '+55' },
     { code: 'US', label: 'Estados Unidos', dialCode: '+1' },
-    { code: 'PT', label: 'Portugal', dialCode: '+351' }
+    { code: 'PT', label: 'Portugal', dialCode: '+351' },
+    { code: 'AR', label: 'Argentina', dialCode: '+54' },
+    { code: 'CL', label: 'Chile', dialCode: '+56' },
+    { code: 'UY', label: 'Uruguai', dialCode: '+598' },
+    { code: 'MX', label: 'Mexico', dialCode: '+52' },
+    { code: 'ES', label: 'Espanha', dialCode: '+34' },
+    { code: 'FR', label: 'Franca', dialCode: '+33' },
+    { code: 'DE', label: 'Alemanha', dialCode: '+49' },
+    { code: 'GB', label: 'Reino Unido', dialCode: '+44' }
   ];
 
   getPaletteItems(): FieldPaletteItem[] {
