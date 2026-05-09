@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { CheckboxFieldRendererComponent } from '../components/field-renderers/checkbox-field-renderer.component';
 import { ComboboxFieldRendererComponent } from '../components/field-renderers/combobox-field-renderer.component';
+import { CepFieldRendererComponent } from '../components/field-renderers/cep-field-renderer.component';
+import { CpfCnpjFieldRendererComponent } from '../components/field-renderers/cpf-cnpj-field-renderer.component';
 import { MultiselectFieldRendererComponent } from '../components/field-renderers/multiselect-field-renderer.component';
 import { NumberFieldRendererComponent } from '../components/field-renderers/number-field-renderer.component';
 import { PhoneFieldRendererComponent } from '../components/field-renderers/phone-field-renderer.component';
@@ -12,6 +14,8 @@ import { DefaultFieldSettingsEditorComponent } from '../components/field-editors
 import { MultiselectFieldSettingsEditorComponent } from '../components/field-editors/multiselect-field-settings-editor.component';
 import { PhoneFieldSettingsEditorComponent } from '../components/field-editors/phone-field-settings-editor.component';
 import { ComboboxFieldSettingsEditorComponent } from '../components/field-editors/combobox-field-settings-editor.component';
+import { CepFieldSettingsEditorComponent } from '../components/field-editors/cep-field-settings-editor.component';
+import { TextFieldSettingsEditorComponent } from '../components/field-editors/text-field-settings-editor.component';
 import { FieldDefinition, FieldPaletteItem, PhoneCountryOption } from '../models/field-registry.model';
 import { FormFieldType } from '../models/form-field.model';
 
@@ -26,7 +30,7 @@ export class FieldRegistryService {
       inputType: 'text',
       supportsOptions: false,
       previewComponent: TextFieldRendererComponent,
-      editorComponent: DefaultFieldSettingsEditorComponent
+      editorComponent: TextFieldSettingsEditorComponent
     },
     textarea: {
       type: 'textarea',
@@ -107,6 +111,26 @@ export class FieldRegistryService {
       supportsOptions: true,
       previewComponent: MultiselectFieldRendererComponent,
       editorComponent: MultiselectFieldSettingsEditorComponent
+    },
+    cpf_cnpj: {
+      type: 'cpf_cnpj',
+      label: 'CPF / CNPJ',
+      defaultLabelPrefix: 'CPF CNPJ',
+      defaultPlaceholder: 'Digite o documento',
+      inputType: 'text',
+      supportsOptions: false,
+      previewComponent: CpfCnpjFieldRendererComponent,
+      editorComponent: DefaultFieldSettingsEditorComponent
+    },
+    cep: {
+      type: 'cep',
+      label: 'CEP',
+      defaultLabelPrefix: 'CEP',
+      defaultPlaceholder: '00000-000',
+      inputType: 'text',
+      supportsOptions: false,
+      previewComponent: CepFieldRendererComponent,
+      editorComponent: CepFieldSettingsEditorComponent
     }
   };
 

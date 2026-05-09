@@ -7,7 +7,9 @@ export type FormFieldType =
   | 'radio'
   | 'phone'
   | 'combobox'
-  | 'multiselect';
+  | 'multiselect'
+  | 'cpf_cnpj'
+  | 'cep';
 
 export interface FormFieldOption {
   label: string;
@@ -24,10 +26,25 @@ export interface ComboboxFieldConfig {
   allowCustomValue: boolean;
 }
 
+export type TextFieldVariant = 'plain' | 'email' | 'password' | 'url';
+
+export interface TextFieldConfig {
+  variant: TextFieldVariant;
+}
+
 export type MultiselectFieldMode = 'list' | 'checkbox';
 
 export interface MultiselectFieldConfig {
   mode: MultiselectFieldMode;
+}
+
+export interface CepFieldConfig {
+  autoFetch: boolean;
+  streetKey: string;
+  districtKey: string;
+  cityKey: string;
+  stateKey: string;
+  complementKey: string;
 }
 
 export interface FormFieldLayout {
@@ -47,9 +64,11 @@ export interface FormField {
   placeholder: string;
   required: boolean;
   options?: FormFieldOption[];
+  textConfig?: TextFieldConfig;
   phoneConfig?: PhoneFieldConfig;
   comboboxConfig?: ComboboxFieldConfig;
   multiselectConfig?: MultiselectFieldConfig;
+  cepConfig?: CepFieldConfig;
   layout?: FormFieldLayout;
 }
 

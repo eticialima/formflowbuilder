@@ -12,7 +12,7 @@ import { FormField } from '../../models/form-field.model';
       <input
         class="fb-control"
         [id]="controlName"
-        type="text"
+        [type]="inputType"
         [formControlName]="controlName"
         [placeholder]="field.placeholder"
       />
@@ -23,4 +23,14 @@ export class TextFieldRendererComponent {
   @Input({ required: true }) field!: FormField;
   @Input({ required: true }) controlName!: string;
   @Input({ required: true }) formGroup!: FormGroup;
+
+  get inputType(): string {
+    const variant = this.field.textConfig?.variant ?? 'plain';
+
+    if (variant === 'email' || variant === 'password' || variant === 'url') {
+      return variant;
+    }
+
+    return 'text';
+  }
 }

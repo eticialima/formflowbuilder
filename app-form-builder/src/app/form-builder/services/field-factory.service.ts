@@ -18,6 +18,12 @@ export class FieldFactoryService {
       placeholder: definition.defaultPlaceholder,
       required: false,
       options: definition.supportsOptions ? this.getDefaultOptions() : undefined,
+      textConfig:
+        type === 'text'
+          ? {
+              variant: 'plain'
+            }
+          : undefined,
       phoneConfig:
         type === 'phone'
           ? {
@@ -36,6 +42,17 @@ export class FieldFactoryService {
         type === 'multiselect'
           ? {
               mode: 'list'
+            }
+          : undefined,
+      cepConfig:
+        type === 'cep'
+          ? {
+              autoFetch: true,
+              streetKey: 'logradouro',
+              districtKey: 'bairro',
+              cityKey: 'cidade',
+              stateKey: 'uf',
+              complementKey: 'complemento'
             }
           : undefined
     };

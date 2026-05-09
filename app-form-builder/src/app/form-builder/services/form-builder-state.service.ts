@@ -3,6 +3,7 @@ import { FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@a
 import { FieldFactoryService } from './field-factory.service';
 import { FieldRegistryService } from './field-registry.service';
 import {
+  CepFieldConfig,
   ComboboxFieldConfig,
   FormField,
   FormFieldLayout,
@@ -240,6 +241,31 @@ export class FormBuilderStateService {
     this.rebuildPreviewForm();
   }
 
+  updateTextConfig(fieldId: string, patch: Partial<NonNullable<FormField['textConfig']>>): void {
+    this.sections.set(
+      this.sections().map((section) => ({
+        ...section,
+        rows: section.rows.map((row) => ({
+          ...row,
+          fields: row.fields.map((field) =>
+            field.id === fieldId
+              ? {
+                  ...field,
+                  textConfig: {
+                    variant: 'plain',
+                    ...field.textConfig,
+                    ...patch
+                  }
+                }
+              : field
+          )
+        }))
+      }))
+    );
+
+    this.rebuildPreviewForm();
+  }
+
   updateComboboxConfig(fieldId: string, patch: Partial<ComboboxFieldConfig>): void {
     this.sections.set(
       this.sections().map((section) => ({
@@ -290,12 +316,134 @@ export class FormBuilderStateService {
     this.rebuildPreviewForm();
   }
 
+  updateCepConfig(fieldId: string, patch: Partial<CepFieldConfig>): void {
+    this.sections.set(
+      this.sections().map((section) => ({
+        ...section,
+        rows: section.rows.map((row) => ({
+          ...row,
+          fields: row.fields.map((field) =>
+            field.id === fieldId
+              ? {
+                  ...field,
+                  cepConfig: {
+                    autoFetch: true,
+                    streetKey: 'logradouro',
+                    districtKey: 'bairro',
+                    cityKey: 'cidade',
+                    stateKey: 'uf',
+                    complementKey: 'complemento',
+                    ...field.cepConfig,
+                    ...patch
+                  }
+                }
+              : field
+          )
+        }))
+      }))
+    );
+
+    this.rebuildPreviewForm();
+  }
+
+  createAddressFieldsFromCep(fieldId: string): void {
+    const location = this.findFieldLocation(fieldId);
+    const cepField = location?.field;
+
+    if (!location || !cepField?.cepConfig) {
+      return;
+    }
+
+    const addressDefinitions = [
+      {
+        key: cepField.cepConfig.streetKey,
+        label: 'Logradouro',
+        placeholder: 'Rua, avenida, etc.'
+      },
+      {
+        key: cepField.cepConfig.districtKey,
+        label: 'Bairro',
+        placeholder: 'Digite o bairro'
+      },
+      {
+        key: cepField.cepConfig.cityKey,
+        label: 'Cidade',
+        placeholder: 'Digite a cidade'
+      },
+      {
+        key: cepField.cepConfig.stateKey,
+        label: 'UF',
+        placeholder: 'Digite a UF'
+      },
+      {
+        key: cepField.cepConfig.complementKey,
+        label: 'Complemento',
+        placeholder: 'Apartamento, bloco, referencia'
+      }
+    ].filter((item) => item.key.trim());
+
+    const existingKeys = new Set(this.fields().map((field) => field.key));
+    const fieldsToInsert = addressDefinitions
+      .filter((definition) => !existingKeys.has(definition.key))
+      .map((definition, index) => {
+        const field = this.fieldFactory.createField('text', this.fields().length + index + 1);
+
+        return {
+          ...field,
+          key: definition.key,
+          label: definition.label,
+          placeholder: definition.placeholder,
+          textConfig: { variant: 'plain' }
+        } satisfies FormField;
+      });
+
+    if (fieldsToInsert.length === 0) {
+      return;
+    }
+
+    const nextSections = this.cloneSections(this.sections()).map((section) => {
+      if (section.id !== location.section.id) {
+        return section;
+      }
+
+      const rowIndex = section.rows.findIndex((row) => row.id === location.row.id);
+
+      if (rowIndex === -1) {
+        return section;
+      }
+
+      const rows = [...section.rows];
+      const rowsToInsert = fieldsToInsert.map((field) => this.createRow([field]));
+
+      rows.splice(rowIndex + 1, 0, ...rowsToInsert);
+
+      return {
+        ...section,
+        rows
+      };
+    });
+
+    this.sections.set(this.normalizeSections(nextSections));
+    this.rebuildPreviewForm();
+  }
+
   getOptionsText(field: FormField): string {
     return this.fieldFactory.getOptionsText(field.options);
   }
 
   getControlName(fieldId: string): string {
     return this.fieldControlNames.get(fieldId) ?? '';
+  }
+
+  setFieldValueByKey(fieldKey: string, value: string): void {
+    const targetField = this.fields().find((field) => field.key === fieldKey);
+
+    if (!targetField) {
+      return;
+    }
+
+    const controlName = this.getControlName(targetField.id);
+    this.previewForm.get(controlName)?.setValue(value);
   }
 
   supportsOptions(type: FormFieldType): boolean {
@@ -522,15 +670,29 @@ export class FormBuilderStateService {
   }
 
   private getValidators(field: FormField): ValidatorFn[] {
-    if (!field.required) {
-      return [];
+    const validators: ValidatorFn[] = [];
+
+    if (field.required) {
+      if (field.type === 'checkbox') {
+        validators.push(Validators.requiredTrue);
+      } else {
+        validators.push(Validators.required);
+      }
     }
 
-    if (field.type === 'checkbox') {
-      return [Validators.requiredTrue];
+    if (field.type === 'text') {
+      const variant = field.textConfig?.variant ?? 'plain';
+
+      if (variant === 'email') {
+        validators.push(Validators.email);
+      }
+
+      if (variant === 'url') {
+        validators.push(Validators.pattern(/^https?:\/\/.+/i));
+      }
     }
 
-    return [Validators.required];
+    return validators;
   }
 
   private getUniqueKey(value: string, usedKeys: Set<string>): string {
