@@ -4,6 +4,7 @@ import { FieldFactoryService } from './field-factory.service';
 import { FieldRegistryService } from './field-registry.service';
 import {
   FormField,
+  FormFieldLayout,
   FormFieldType,
   FormRow,
   FormSchema,
@@ -82,6 +83,8 @@ export class FormBuilderStateService {
     targetFieldIndex: number
   ): void {
     const nextSections = this.cloneSections(this.sections());
+    const sameRowMove =
+      sourceSectionId === targetSectionId && sourceRowId === targetRowId && sourceFieldIndex < targetFieldIndex;
     const extracted = this.extractField(nextSections, sourceSectionId, sourceRowId, sourceFieldIndex);
 
     if (!extracted) {
@@ -94,7 +97,7 @@ export class FormBuilderStateService {
       targetRowId,
       targetRowIndex,
       extracted.field,
-      targetFieldIndex
+      sameRowMove ? targetFieldIndex - 1 : targetFieldIndex
     );
 
     this.sections.set(this.normalizeSections(updatedSections));
@@ -249,18 +252,40 @@ export class FormBuilderStateService {
     return `repeat(${columns}, minmax(0, 1fr))`;
   }
 
+  getCanvasRowTemplateColumns(fieldCount: number): string {
+    if (fieldCount <= 0) {
+      return '1fr';
+    }
+
+    const columns: string[] = ['16px'];
+
+    for (let index = 0; index < fieldCount; index += 1) {
+      columns.push('minmax(0, 1fr)', '16px');
+    }
+
+    return columns.join(' ');
+  }
+
   generateSchema(): void {
     this.rebuildPreviewForm();
     const allFields = this.fields();
 
     const schema: FormSchema = {
       title: this.formTitle().trim() || 'Meu Formulario',
-      fields: allFields.map((field) => this.toSchemaField(field)),
-      sections: this.sections().map((section) => ({
+      fields: this.sections().flatMap((section, sectionIndex) =>
+        section.rows.flatMap((row, rowIndex) =>
+          row.fields.map((field, columnIndex) =>
+            this.toSchemaField(field, this.buildFieldLayout(section, sectionIndex, row, rowIndex, columnIndex))
+          )
+        )
+      ),
+      sections: this.sections().map((section, sectionIndex) => ({
         ...section,
-        rows: section.rows.map((row) => ({
+        rows: section.rows.map((row, rowIndex) => ({
           ...row,
-          fields: row.fields.map((field) => this.toSchemaField(field))
+          fields: row.fields.map((field, columnIndex) =>
+            this.toSchemaField(field, this.buildFieldLayout(section, sectionIndex, row, rowIndex, columnIndex))
+          )
         }))
       }))
     };
@@ -362,7 +387,7 @@ export class FormBuilderStateService {
 
   private normalizeSections(sections: FormSection[]): FormSection[] {
     return sections.map((section, sectionIndex) => {
-      const rows = section.rows.filter((row) => row.fields.length > 0);
+      const rows = this.normalizeRows(section.rows);
 
       return {
         ...section,
@@ -396,12 +421,37 @@ export class FormBuilderStateService {
     return null;
   }
 
-  private toSchemaField(field: FormField): FormField {
+  private toSchemaField(field: FormField, layout?: FormFieldLayout): FormField {
     return {
       ...field,
       key: field.key,
-      options: this.registry.supportsOptions(field.type) ? field.options ?? [] : undefined
+      options: this.registry.supportsOptions(field.type) ? field.options ?? [] : undefined,
+      layout
     };
+  }
+
+  private normalizeRows(rows: FormRow[]): FormRow[] {
+    return rows.flatMap((row) => {
+      if (row.fields.length === 0) {
+        return [];
+      }
+
+      return row.fields.reduce<FormRow[]>((acc, field, index) => {
+        const chunkIndex = Math.floor(index / 4);
+        const currentRow = acc[chunkIndex];
+
+        if (!currentRow) {
+          acc.push({
+            id: chunkIndex === 0 ? row.id : crypto.randomUUID(),
+            fields: [field]
+          });
+          return acc;
+        }
+
+        currentRow.fields.push(field);
+        return acc;
+      }, []);
+    });
   }
 
   private getDefaultControlValue(field: FormField): string | boolean | string[] {
@@ -469,5 +519,22 @@ export class FormBuilderStateService {
 
   private getAllFields(sections: FormSection[]): FormField[] {
     return sections.flatMap((section) => section.rows.flatMap((row) => row.fields));
+  }
+
+  private buildFieldLayout(
+    section: FormSection,
+    sectionIndex: number,
+    row: FormRow,
+    rowIndex: number,
+    columnIndex: number
+  ): FormFieldLayout {
+    return {
+      sectionId: section.id,
+      sectionIndex,
+      rowId: row.id,
+      rowIndex,
+      columnIndex,
+      columnsInRow: row.fields.length
+    };
   }
 }

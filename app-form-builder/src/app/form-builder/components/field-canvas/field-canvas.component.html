@@ -58,45 +58,57 @@
             @if (section.rows[rowIndex]; as row) {
               <div
                 class="canvas-row"
-                [style.grid-template-columns]="builderState.getRowTemplateColumns(row.fields.length)"
+                [style.grid-template-columns]="builderState.getCanvasRowTemplateColumns(row.fields.length)"
                 [id]="getRowDropListId(row.id)"
                 cdkDropList
                 [cdkDropListData]="row.fields"
                 [cdkDropListConnectedTo]="connectedDropListIds"
                 (cdkDropListDropped)="dropOnRow($event, section, row)"
               >
-                @for (field of row.fields; track field.id) {
-                  <article
-                    class="field-card"
-                    [class.field-card--active]="builderState.selectedFieldId() === field.id"
-                    cdkDrag
-                    (click)="builderState.selectField(field.id)"
+                @for (placeholderId of getInlinePlaceholderIds(row); track placeholderId; let fieldIndex = $index) {
+                  <div
+                    class="inline-placeholder"
+                    [id]="placeholderId"
+                    cdkDropList
+                    [cdkDropListData]="placeholderDropData"
+                    [cdkDropListConnectedTo]="connectedDropListIds"
+                    (cdkDropListDropped)="dropOnInlinePlaceholder($event, section, row, fieldIndex)"
                   >
-                    <div class="field-card__header">
-                      <div>
-                        <strong>{{ field.label || 'Novo campo' }}</strong>
-                        <span>{{ field.type }}</span>
-                      </div>
+                  </div>
 
-                      <div class="card-actions">
-                        <button
-                          type="button"
-                          class="ghost-button"
-                          (click)="$event.stopPropagation(); builderState.duplicateField(field.id)"
-                        >
-                          Duplicar
-                        </button>
+                  @if (row.fields[fieldIndex]; as field) {
+                    <article
+                      class="field-card"
+                      [class.field-card--active]="builderState.selectedFieldId() === field.id"
+                      cdkDrag
+                      (click)="builderState.selectField(field.id)"
+                    >
+                      <div class="field-card__header">
+                        <div>
+                          <strong>{{ field.label || 'Novo campo' }}</strong>
+                          <span>{{ field.type }}</span>
+                        </div>
 
-                        <button
-                          type="button"
-                          class="ghost-button"
-                          (click)="$event.stopPropagation(); builderState.removeField(field.id)"
-                        >
-                          Remover
-                        </button>
+                        <div class="card-actions">
+                          <button
+                            type="button"
+                            class="ghost-button"
+                            (click)="$event.stopPropagation(); builderState.duplicateField(field.id)"
+                          >
+                            Duplicar
+                          </button>
+
+                          <button
+                            type="button"
+                            class="ghost-button"
+                            (click)="$event.stopPropagation(); builderState.removeField(field.id)"
+                          >
+                            Remover
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  </article>
+                    </article>
+                  }
                 }
               </div>
             }

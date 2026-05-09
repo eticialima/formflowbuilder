@@ -36,11 +36,9 @@
 
 .palette-item {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 14px 16px;
   border: 1px solid #d8e0ec;
   border-radius: 14px;
   background: #f8fafc;
@@ -59,9 +57,41 @@
   box-shadow: 0 8px 20px rgba(53, 99, 217, 0.12);
 }
 
+.palette-item__button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  padding: 14px 16px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
 .palette-item small {
   color: #72809a;
   text-transform: uppercase;
+}
+
+.palette-item__drag {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 44px;
+  border: 0;
+  border-left: 1px solid #d8e0ec;
+  background: transparent;
+  color: #72809a;
+  cursor: grab;
+  user-select: none;
+}
+
+.palette-item__drag:hover {
+  color: #1f5eff;
 }
 
 @media (max-width: 1100px) {

@@ -19,6 +19,15 @@ export interface PhoneFieldConfig {
   defaultCountry: string;
 }
 
+export interface FormFieldLayout {
+  sectionId: string;
+  sectionIndex: number;
+  rowId: string;
+  rowIndex: number;
+  columnIndex: number;
+  columnsInRow: number;
+}
+
 export interface FormField {
   id: string;
   type: FormFieldType;
@@ -28,6 +37,7 @@ export interface FormField {
   required: boolean;
   options?: FormFieldOption[];
   phoneConfig?: PhoneFieldConfig;
+  layout?: FormFieldLayout;
 }
 
 export interface FormRow {

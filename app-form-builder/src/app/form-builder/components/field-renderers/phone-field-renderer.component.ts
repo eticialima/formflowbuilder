@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnInit, signal } from '@angular/core';
-import { FormGroupDirective, ReactiveFormsModule } from '@angular/forms';
+import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { FormField } from '../../models/form-field.model';
 import { FieldRegistryService } from '../../services/field-registry.service';
 
@@ -9,41 +9,41 @@ import { FieldRegistryService } from '../../services/field-registry.service';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   template: `
-    <div class="fb-phone-field">
-      @if (field.phoneConfig?.allowCountrySelect ?? true) {
-        <select
-          class="fb-select"
-          [value]="selectedCountry()"
-          (change)="selectedCountry.set($any($event.target).value); formatCurrentValue()"
-        >
-          @for (country of countries; track country.code) {
-            <option [value]="country.code">{{ country.dialCode }} {{ country.label }}</option>
-          }
-        </select>
-      }
+    <div [formGroup]="formGroup">
+      <div class="fb-phone-field">
+        @if (field.phoneConfig?.allowCountrySelect ?? true) {
+          <select
+            class="fb-select"
+            [value]="selectedCountry()"
+            (change)="selectedCountry.set($any($event.target).value); formatCurrentValue()"
+          >
+            @for (country of countries; track country.code) {
+              <option [value]="country.code">{{ country.dialCode }} {{ country.label }}</option>
+            }
+          </select>
+        }
 
-      <input
-        class="fb-control"
-        [id]="controlName"
-        type="tel"
-        [formControlName]="controlName"
-        [placeholder]="field.placeholder"
-        (input)="onInput($any($event.target).value)"
-      />
+        <input
+          class="fb-control"
+          [id]="controlName"
+          type="tel"
+          [formControlName]="controlName"
+          [placeholder]="field.placeholder"
+          (input)="onInput($any($event.target).value)"
+        />
+      </div>
     </div>
   `
 })
 export class PhoneFieldRendererComponent implements OnInit {
   @Input({ required: true }) field!: FormField;
   @Input({ required: true }) controlName!: string;
+  @Input({ required: true }) formGroup!: FormGroup;
 
   readonly countries;
   readonly selectedCountry = signal('BR');
 
-  constructor(
-    private readonly registry: FieldRegistryService,
-    private readonly formGroup: FormGroupDirective
-  ) {
+  constructor(private readonly registry: FieldRegistryService) {
     this.countries = this.registry.getPhoneCountries();
   }
 
@@ -52,7 +52,7 @@ export class PhoneFieldRendererComponent implements OnInit {
   }
 
   onInput(rawValue: string): void {
-    const control = this.formGroup.form.get(this.controlName);
+    const control = this.formGroup.get(this.controlName);
 
     if (!control) {
       return;
@@ -62,7 +62,7 @@ export class PhoneFieldRendererComponent implements OnInit {
   }
 
   formatCurrentValue(): void {
-    const control = this.formGroup.form.get(this.controlName);
+    const control = this.formGroup.get(this.controlName);
     const currentValue = control?.value;
 
     if (!control || typeof currentValue !== 'string') {

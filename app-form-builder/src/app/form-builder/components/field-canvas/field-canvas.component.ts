@@ -20,6 +20,7 @@ export class FieldCanvasComponent {
   get sectionDropListIds(): string[] {
     return this.builderState.sections().flatMap((section) => [
       ...section.rows.map((row) => this.getRowDropListId(row.id)),
+      ...section.rows.flatMap((row) => this.getInlinePlaceholderIds(row)),
       ...this.getPlaceholderIds(section)
     ]);
   }
@@ -43,6 +44,16 @@ export class FieldCanvasComponent {
   getPlaceholderIds(section: FormSection): string[] {
     return Array.from({ length: section.rows.length + 1 }, (_, index) =>
       this.getPlaceholderDropListId(section.id, index)
+    );
+  }
+
+  getInlinePlaceholderDropListId(rowId: string, fieldIndex: number): string {
+    return `row-inline-${rowId}-${fieldIndex}`;
+  }
+
+  getInlinePlaceholderIds(row: FormRow): string[] {
+    return Array.from({ length: row.fields.length + 1 }, (_, index) =>
+      this.getInlinePlaceholderDropListId(row.id, index)
     );
   }
 
@@ -101,9 +112,47 @@ export class FieldCanvasComponent {
     this.builderState.addField(paletteItem.type, section.id, null, rowIndex, 0);
   }
 
+  dropOnInlinePlaceholder(
+    event: CdkDragDrop<FormField[], FormField[] | FieldPaletteItem[]>,
+    section: FormSection,
+    row: FormRow,
+    fieldIndex: number
+  ): void {
+    const previousRowId = this.getRowIdFromDropList(event.previousContainer.id) ?? this.getInlineRowId(event.previousContainer.id);
+    const previousSectionId = this.findSectionIdByRowId(previousRowId);
+
+    if (previousRowId && previousSectionId) {
+      this.builderState.moveField(
+        previousSectionId,
+        previousRowId,
+        event.previousIndex,
+        section.id,
+        row.id,
+        null,
+        fieldIndex
+      );
+      return;
+    }
+
+    const paletteItem = (event.previousContainer.data as FieldPaletteItem[])[event.previousIndex];
+    this.builderState.addField(paletteItem.type, section.id, row.id, null, fieldIndex);
+  }
+
   private getRowIdFromDropList(dropListId: string): string | null {
     const prefix = 'row-drop-';
     return dropListId.startsWith(prefix) ? dropListId.replace(prefix, '') : null;
+  }
+
+  private getInlineRowId(dropListId: string): string | null {
+    const prefix = 'row-inline-';
+
+    if (!dropListId.startsWith(prefix)) {
+      return null;
+    }
+
+    const parts = dropListId.replace(prefix, '').split('-');
+    parts.pop();
+    return parts.join('-');
   }
 
   private findSectionIdByRowId(rowId: string | null): string | null {

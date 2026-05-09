@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { FormField } from '../../models/form-field.model';
 
 @Component({
@@ -8,16 +8,19 @@ import { FormField } from '../../models/form-field.model';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   template: `
-    <input
-      class="fb-control"
-      [id]="controlName"
-      type="text"
-      [formControlName]="controlName"
-      [placeholder]="field.placeholder"
-    />
+    <div [formGroup]="formGroup">
+      <input
+        class="fb-control"
+        [id]="controlName"
+        type="text"
+        [formControlName]="controlName"
+        [placeholder]="field.placeholder"
+      />
+    </div>
   `
 })
 export class TextFieldRendererComponent {
   @Input({ required: true }) field!: FormField;
   @Input({ required: true }) controlName!: string;
+  @Input({ required: true }) formGroup!: FormGroup;
 }

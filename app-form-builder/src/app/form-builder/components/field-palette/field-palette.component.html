@@ -10,20 +10,20 @@
     class="field-palette"
     cdkDropList
     [cdkDropListData]="availableFields"
-    [cdkDropListConnectedTo]="sectionDropListIds"
+    [cdkDropListConnectedTo]="connectedDropListIds"
     cdkDropListSortingDisabled
   >
     @for (item of availableFields; track item.type) {
-      <button
-        type="button"
-        class="palette-item"
-        cdkDrag
-        [cdkDragData]="item"
-        (click)="addField(item.type)"
-      >
-        <span>{{ item.label }}</span>
-        <small>{{ item.type }}</small>
-      </button>
+      <div class="palette-item" cdkDrag [cdkDragData]="item">
+        <button type="button" class="palette-item__button" (click)="addField(item.type)">
+          <span>{{ item.label }}</span>
+          <small>{{ item.type }}</small>
+        </button>
+
+        <button type="button" class="palette-item__drag" cdkDragHandle title="Arrastar campo">
+          <lucide-angular [img]="GripVertical" [size]="18" [strokeWidth]="2"></lucide-angular>
+        </button>
+      </div>
     }
   </div>
 </aside>

@@ -29,6 +29,8 @@ export class FieldFactoryService {
   }
 
   parseOptions(rawValue: string): FormFieldOption[] {
+    const seenValues = new Set<string>();
+
     return rawValue
       .split('\n')
       .map((line) => line.trim())
@@ -41,7 +43,14 @@ export class FieldFactoryService {
           value: value || this.toSafeKey(label || '')
         };
       })
-      .filter((option) => option.label && option.value);
+      .filter((option) => {
+        if (!option.label || !option.value || seenValues.has(option.value)) {
+          return false;
+        }
+
+        seenValues.add(option.value);
+        return true;
+      });
   }
 
   getOptionsText(options: FormFieldOption[] | undefined): string {
