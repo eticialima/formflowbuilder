@@ -26,39 +26,7 @@ Modern drag-and-drop form builder built with Angular.
 * TypeScript
 * SCSS
 
----
-
-# Available Fields
-
-Default fields:
-
-* Text
-* Textarea
-* Number
-* Checkbox
-* Select
-* Radio
-* Date
-
-Custom fields:
-
-* Phone
-* Combobox
-* MultiSelect
-
----
-
-# Builder Flow
-
-```txt
-Drag field
-→ Drop into canvas
-→ Configure properties
-→ Generate schema
-→ Render dynamic form
-```
-
----
+--- 
 
 # Schema Example
 
@@ -104,25 +72,9 @@ The idea is to allow developers and teams to:
 
 * create forms faster
 * standardize layouts
-* generate schemas dynamically
-* evolve to workflow/BPM systems in the future
+* generate schemas dynamically 
 
----
-
-# Future Features
-
-* Form versioning
-* Conditional logic
-* Validation rules
-* Backend persistence
-* Workflow integration
-* Multi-step forms
-* Permissions
-* Themes
-* Templates
-* API integration
-
----
+--- 
 
 # Installation
 
@@ -144,23 +96,7 @@ npm install @angular/material
 npm install @angular/animations
 ```
 
----
-
-# Development
-
-Run locally:
-
-```bash
-ng serve
-```
-
-Open:
-
-```txt
-http://localhost:4200
-```
- 
----
+--- 
 
 # Author
 
@@ -172,8 +108,7 @@ GitHub: `@eticialima`
 Linkedin: `@leticiarenata`
 
 ---
-
-
+ 
 # License
 
 MIT
